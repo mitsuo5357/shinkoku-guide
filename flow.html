@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>申告会場 申告受付の流れ</title>
+<meta name="claude:search" content="申告会場での申告受付の流れを8つの手順で説明するページ。説明文の1項目ごとに、コミュニティセンターのレイアウトを例にした会場や机の上の模型が動いて内容を見せる。呼び出し、本人確認、書類確認、経費の按分、印刷、受付終了まで。項目を選ぶとその場面が再生される。外部の部品を使わずHTMLファイル1つで動く。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#15181c);--ink:light-dark(#1d2226,#eceff1);--sub:light-dark(#566068,#a9b2b9);--card:light-dark(#fff,#1f2429);--line:light-dark(#ddd6cc,#353c43);--acc:light-dark(#0f6b66,#5fd3c6);--accI:light-dark(#fff,#0b1f1d);--now:light-dark(#e2f1ef,#1d3a39);--warn:light-dark(#fff4dc,#3a2f18);--warnL:light-dark(#b97f12,#d8a641)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif}
+main{max-width:1500px;margin:0 auto;padding:14px 16px 40px}
+button{font:inherit;color:inherit}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-size:clamp(22px,5vw,32px);line-height:1.15;margin:0 0 4px}
+.lead{margin:0 0 10px;color:var(--sub);font-size:14px}
+#chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;position:relative}
+#chips button{flex:none;display:flex;gap:6px;align-items:center;min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;white-space:nowrap}
+#chips b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);font-size:13px}
+#chips [aria-current=step]{border-color:var(--acc)}#chips [aria-current=step] b{background:var(--acc);color:var(--accI)}
+#w{background:var(--bg);display:flex;flex-direction:column}
+#v{position:relative;width:100%;height:clamp(330px,56vw,600px);border-radius:12px;overflow:hidden;background:#edebe6;touch-action:none;flex:1 1 auto}
+#w:fullscreen{padding:10px 16px}#w:fullscreen #v{height:auto}
+#c{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}
+#labels,#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb,.tg{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;color:#1d2226;border-radius:6px}
+.lb{font-size:12px;background:rgba(255,255,255,.82);border:2px solid #9aa1a8;padding:0 6px}
+.lb.jig{border-color:#6f93c9}.lb.kyu{border-color:#6aa36a}.lb.kei{border-color:#d6b13c}.lb.uke{border-color:#8e7cc3}.lb.an{border-color:#e08a50}.lb.off{border-color:#7f95c4;color:#3e5585;font-weight:400}
+.tg{font-size:15px;line-height:1.35;background:#1d2226;color:#fff;padding:3px 9px}
+.tg.ok{background:#17704a}.tg.ng{background:#b3261e}.tg.warn{background:#ffd873;color:#1d2226}
+#badge{position:absolute;left:8px;top:8px;max-width:calc(100% - 100px);background:rgba(255,255,255,.94);color:#1d2226;border-radius:8px;padding:4px 10px;font-size:14px;line-height:1.35;font-weight:700}
+#fs{position:absolute;right:8px;top:8px;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:rgba(255,255,255,.94);color:#1d2226;font-size:14px;font-weight:700;cursor:pointer}
+#bub{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;color:#1d2226;border-radius:12px;padding:7px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);line-height:1.5}
+#bub b{display:block;font-size:13px;color:#0f6b66}#bub.me{background:#e6edf8}#bub.me b{color:#2f4a7a}#bub.nar{background:#1d2226;color:#fff;text-align:center;font-weight:700}
+#bub.pop{animation:pop .25s}@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#566068;padding:16px;text-align:center;background:#edebe6}
+.now{display:flex;gap:10px;align-items:flex-start;background:var(--now);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px;line-height:1.6}
+#cnt{flex:none;font-weight:700;color:var(--acc);white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+.ctl button{min-height:46px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font-weight:700;cursor:pointer}
+.ctl #next{background:var(--acc);color:var(--accI);padding-inline:26px}.ctl button:disabled{opacity:.4;cursor:default}
+.ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}.ctl input{width:20px;height:20px;accent-color:var(--acc)}
+#panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:6px}
+#panel h2{margin:0 0 8px;font-size:clamp(18px,4vw,22px);line-height:1.3;display:flex;gap:10px;align-items:center}
+.num{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);color:var(--accI);font-size:17px}
+#panel h3{font-size:16px;margin:14px 0 4px}
+.pt{display:flex;gap:10px;width:100%;text-align:left;border:1.5px solid transparent;background:transparent;border-radius:10px;padding:8px;cursor:pointer;line-height:1.6;font-size:15px}
+.li{display:block;padding-left:1.1em;text-indent:-1.1em;margin-top:3px}.li::before{content:'・'}
+.pt:hover{border-color:var(--line)}.pt b{display:block}.pt.warn{background:var(--warn)}.pt.warn b{color:var(--warnL)}
+.pt[aria-current=true]{border-color:var(--acc);background:var(--now)}
+.pl{flex:none;width:0;height:0;margin-top:6px;border-left:11px solid var(--acc);border-block:7px solid transparent}
+.foot{font-size:13px;color:var(--sub);margin-top:12px}
+@media(max-width:600px){.tg{font-size:13px;padding:2px 7px;white-space:normal;width:max-content;max-width:10.5em;text-align:center}.ctl button{padding-inline:14px}.ctl #next{margin-left:auto}}
+@media(min-width:1080px){.cols{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}#v{height:max(420px,calc(100vh - 330px))}#panel{margin:0;max-height:calc(100vh - 160px);overflow-y:auto;position:relative}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+<main>
+<h1>申告会場 申告受付の流れ</h1>
+<p class="lead">「次へ」で場面が進みます。説明文を押すと、その内容の場面だけを見られます。</p>
+<div id="chips"></div>
+<div class="cols">
+<div id="w">
+<div id="v"><canvas id="c"></canvas><div id="labels"></div><div id="tags"></div><div id="badge"></div><button id="fs" type="button">全画面</button><div id="bub" hidden></div><div id="msg" hidden></div></div>
+<div class="now"><span id="cnt"></span><span id="cap"></span></div>
+<div class="ctl"><button id="prev" type="button">前へ</button><button id="again" type="button">もう一度</button><button id="next" type="button">次へ</button><label><input type="checkbox" id="auto">自動で進める</label><label><input type="checkbox" id="lbl" checked>場所の名前</label></div>
+</div>
+<div id="panel"></div>
+</div>
+<p class="foot">コミュニティセンターのレイアウトを例に作成しています。台詞・番号・金額・書類の見た目・按分の割合は説明用の例です。</p>
+</main>
+<script>
+{
+const cv=document.getElementById('c'),msg=document.getElementById('msg');
+const gl=cv.getContext('webgl',{antialias:true});
+if(!gl){msg.hidden=false;msg.textContent='この端末では3D表示を開けませんでした。'}
+else{
+/* ---------- math (column-major) ---------- */
+const I=()=>{const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m};
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o}
+const Tr=(x,y,z)=>{const m=I();m[12]=x;m[13]=y;m[14]=z;return m};
+const Sc=(x,y,z)=>{const m=I();m[0]=x;m[5]=y;m[10]=z;return m};
+const Rx=a=>{const m=I(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m};
+const Ry=a=>{const m=I(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m};
+function axisAngle(x,y,z,a){const m=I(),c=Math.cos(a),s=Math.sin(a),t=1-c;
+ m[0]=t*x*x+c;m[1]=t*x*y+s*z;m[2]=t*x*z-s*y;m[4]=t*x*y-s*z;m[5]=t*y*y+c;m[6]=t*y*z+s*x;m[8]=t*x*z+s*y;m[9]=t*y*z-s*x;m[10]=t*z*z+c;return m}
+const M=(...ms)=>ms.reduce((a,b)=>mul(a,b));
+function persp(f,asp,n,fa){const t=1/Math.tan(f/2),m=new Float32Array(16);m[0]=t/asp;m[5]=t;m[10]=(fa+n)/(n-fa);m[11]=-1;m[14]=2*fa*n/(n-fa);return m}
+function lookAt(e,c,u){const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const z=nrm(sub(e,c)),x=nrm(cr(u,z)),y=cr(z,x),m=I();m[0]=x[0];m[4]=x[1];m[8]=x[2];m[1]=y[0];m[5]=y[1];m[9]=y[2];m[2]=z[0];m[6]=z[1];m[10]=z[2];m[12]=-dot(x,e);m[13]=-dot(y,e);m[14]=-dot(z,e);return m}
+function nmat(m){const a=[[m[0],m[4],m[8]],[m[1],m[5],m[9]],[m[2],m[6],m[10]]];
+ const c=(r0,c0,r1,c1)=>a[r0][c0]*a[r1][c1]-a[r0][c1]*a[r1][c0];
+ const C=[[c(1,1,2,2),-c(1,0,2,2),c(1,0,2,1)],[-c(0,1,2,2),c(0,0,2,2),-c(0,0,2,1)],[c(0,1,1,2),-c(0,0,1,2),c(0,0,1,1)]];
+ const det=a[0][0]*C[0][0]+a[0][1]*C[0][1]+a[0][2]*C[0][2]||1;
+ return new Float32Array([C[0][0],C[1][0],C[2][0],C[0][1],C[1][1],C[2][1],C[0][2],C[1][2],C[2][2]].map(v=>v/det))}
+
+/* ---------- shaders ---------- */
+const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 t;uniform mat4 uVP,uM;uniform mat3 uN;uniform vec2 uR;varying vec3 vN;varying vec2 vT;
+void main(){vN=normalize(uN*n);vT=t*uR;gl_Position=uVP*uM*vec4(p,1.);}`;
+const FS=`precision mediump float;varying vec3 vN;varying vec2 vT;uniform vec3 uC,uL;uniform sampler2D uS;uniform float uTx,uUn;
+void main(){vec3 b=uC;if(uTx>.5)b*=texture2D(uS,vT).rgb;vec3 lb=pow(b,vec3(2.2));
+ if(uUn>.5){gl_FragColor=vec4(b,1.);return;}
+ vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;
+ vec3 hemi=mix(vec3(.62,.58,.52),vec3(1.),n.y*.5+.5);
+ float d=max(dot(n,uL),0.);vec3 c=lb*(hemi*.62+d*.62);
+ gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+const A={p:gl.getAttribLocation(pr,'p'),n:gl.getAttribLocation(pr,'n'),t:gl.getAttribLocation(pr,'t')};
+const U={};for(const k of['uVP','uM','uN','uR','uC','uL','uS','uTx','uUn'])U[k]=gl.getUniformLocation(pr,k);
+
+/* ---------- geometry ---------- */
+function geo(P,N,T,X){const b=(d,ty=gl.ARRAY_BUFFER)=>{const o=gl.createBuffer();gl.bindBuffer(ty,o);gl.bufferData(ty,d,gl.STATIC_DRAW);return o};
+ return{p:b(new Float32Array(P)),n:b(new Float32Array(N)),t:b(new Float32Array(T)),i:b(new Uint16Array(X),gl.ELEMENT_ARRAY_BUFFER),c:X.length}}
+const cache={};
+function box(w,h,d){const k='b'+[w,h,d];if(cache[k])return cache[k];const x=w/2,y=h/2,z=d/2,P=[],N=[],T=[],X=[];
+ const F=[[[0,0,1],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]],[[0,0,-1],[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z]],[[1,0,0],[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z]],[[-1,0,0],[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z]],[[0,1,0],[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z]],[[0,-1,0],[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z]]];
+ F.forEach((f,i)=>{for(let j=1;j<5;j++){P.push(...f[j]);N.push(...f[0])}T.push(0,0,1,0,1,1,0,1);const o=i*4;X.push(o,o+1,o+2,o,o+2,o+3)});return cache[k]=geo(P,N,T,X)}
+function cyl(rt,rb,h,s=14){const k='c'+[rt,rb,h,s];if(cache[k])return cache[k];const P=[],N=[],T=[],X=[],sl=(rb-rt)/h;
+ for(let i=0;i<=s;i++){const a=i/s*Math.PI*2,c=Math.cos(a),si=Math.sin(a),l=Math.hypot(1,sl);P.push(rt*c,h/2,rt*si,rb*c,-h/2,rb*si);N.push(c/l,sl/l,si/l,c/l,sl/l,si/l);T.push(i/s,1,i/s,0)}
+ for(let i=0;i<s;i++){const o=i*2;X.push(o,o+1,o+3,o,o+3,o+2)}
+ for(const[y,r,ny]of[[h/2,rt,1],[-h/2,rb,-1]]){const b=P.length/3;P.push(0,y,0);N.push(0,ny,0);T.push(.5,.5);for(let i=0;i<=s;i++){const a=i/s*Math.PI*2;P.push(r*Math.cos(a),y,r*Math.sin(a));N.push(0,ny,0);T.push(.5,.5)}for(let i=1;i<=s;i++)X.push(b,b+i,b+i+1)}
+ return cache[k]=geo(P,N,T,X)}
+function sph(r,ws=20,hs=14,tl=Math.PI){const k='s'+[r,ws,hs,tl];if(cache[k])return cache[k];const P=[],N=[],T=[],X=[];
+ for(let j=0;j<=hs;j++){const th=j/hs*tl;for(let i=0;i<=ws;i++){const ph=i/ws*Math.PI*2,x=Math.sin(th)*Math.cos(ph),y=Math.cos(th),z=Math.sin(th)*Math.sin(ph);P.push(r*x,r*y,r*z);N.push(x,y,z);T.push(i/ws,j/hs)}}
+ for(let j=0;j<hs;j++)for(let i=0;i<ws;i++){const a=j*(ws+1)+i,b=a+ws+1;X.push(a,b,a+1,b,b+1,a+1)}return cache[k]=geo(P,N,T,X)}
+function plane(w,h){return box(w,h,.01)}
+
+/* ---------- textures ---------- */
+const AF=gl.getExtension('EXT_texture_filter_anisotropic');
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);if(AF)gl.texParameterf(gl.TEXTURE_2D,AF.TEXTURE_MAX_ANISOTROPY_EXT,8);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);return t}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const tx={
+ wood:tex(512,128,(g,w,h)=>{g.fillStyle='#e3bc8c';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){g.strokeStyle=`rgba(${120+rnd()*30|0},${75+rnd()*25|0},35,${.05+rnd()*.1})`;g.lineWidth=.6+rnd()*1.4;g.beginPath();const y=rnd()*h;g.moveTo(0,y);for(let x=0;x<=w;x+=32)g.lineTo(x,y+Math.sin(x/70+i)*2.5);g.stroke()}}),
+ plank:tex(256,128,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#c2915a':'#c89862';g.fillRect(i*32,0,32,h);g.fillStyle='rgba(80,45,15,.4)';g.fillRect(i*32+31,0,1.5,h)}}),
+ mesh:tex(64,64,(g,w,h)=>{g.fillStyle='#1d1d1d';g.fillRect(0,0,w,h);g.fillStyle='#4e4e4e';for(let y=8;y<64;y+=16)for(let x=8;x<64;x+=16){g.beginPath();g.arc(x,y,3.2,0,7);g.fill()}}),
+ screen:tex(256,256,(g,w,h)=>{g.fillStyle='#eef3f9';g.fillRect(0,0,w,h);g.fillStyle='#2f5d8a';g.fillRect(0,0,w,30);g.fillStyle='#c9d6e5';for(let y=50;y<h-16;y+=26){g.fillRect(16,y,90,12);g.fillRect(120,y,120,12)}}),
+ doc:tex(128,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#b9c0c8';for(let y=26;y<h-16;y+=16)g.fillRect(12,y,w-24,3);g.strokeStyle='#888';g.lineWidth=2;g.strokeRect(8,8,w-16,h-16)}),
+ sign:tex(256,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#1d2226';g.font='bold 40px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('申告受付会場',w/2,h/2)})};
+
+/* ---------- materials ---------- */
+const hex=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+const mt=(c,t,rep,un)=>({c:hex(c),t,rep:rep||[1,1],un});
+tx.carpet=tex(128,128,(g,w,h)=>{g.fillStyle='#aab3ba';g.fillRect(0,0,w,h);g.fillStyle='#9fa9b1';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${rnd()*.05})`;g.fillRect(rnd()*w,rnd()*h,1,1)}});
+tx.lobby=tex(128,128,(g,w,h)=>{g.fillStyle='#6d7276';g.fillRect(0,0,w,h);for(let i=0;i<1400;i++){g.fillStyle=`rgba(255,255,255,${rnd()*.06})`;g.fillRect(rnd()*w,rnd()*h,1,1)}});
+tx.pc=tex(128,128,(g,w,h)=>{g.fillStyle='#eef3f9';g.fillRect(0,0,w,h);g.fillStyle='#2f5d8a';g.fillRect(0,0,w,18);g.fillStyle='#c9d6e5';for(let y=28;y<h-6;y+=14)g.fillRect(8,y,w-16,7)});
+const m={hall:mt(0xffffff,tx.carpet,[33,22]),lobby:mt(0xffffff,tx.lobby,[15,23]),wall:mt(0xf1ece2),wallL:mt(0xe4ddcf),wood:mt(0xffffff,tx.wood),edge:mt(0xb98a55),metal:mt(0xb8bdc2),white:mt(0xf8f8f6),frame:mt(0xc4c7ca),door:mt(0x7a5a3e),doorC:mt(0x9fb3d6),glass:mt(0x9fb6c4),stage:mt(0xc9a26f),stageF:mt(0xa98457),curtain:mt(0x1f2a3a),wcur:mt(0xf4f3ee),skin:mt(0xe6c6a8),hair:mt(0x2e2420),dark:mt(0x3b4046),pc:mt(0xffffff,tx.pc,[1,1],1),gray:mt(0xd7dadd),shoe:mt(0x2a2a2a),red:mt(0xd9534f)};
+const ROLE={jig:0x6f93c9,kyu:0x6aa36a,kei:0xd6b13c,uke:0x8e7cc3,an:0xe08a50};
+
+/* ---------- scene graph ---------- */
+const groups=[];const G=(parent)=>{const g={parent,L:I(),M:I(),vis:true};groups.push(g);return g};
+const world=G(null);
+const items=[];
+const add=(g,mm,x,y,z,grp=world,R=I())=>{const o={g,m:mm,L:M(Tr(x,y,z),R),grp};items.push(o);return o};
+const vis=g=>{while(g){if(!g.vis)return false;g=g.parent}return true};
+const bx=(x0,x1,y0,y1,z0,z1,mm,grp)=>add(box(x1-x0,y1-y0,z1-z0),mm,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,grp);
+
+/* ---------- building (cm; x: west→east, z: north→south) ---------- */
+const HALL=[-282,1676,0,1100],LOB=[1676,2434,-371,778],WH=330;
+bx(HALL[0],HALL[1],-1,0,HALL[2],HALL[3],m.hall);
+bx(LOB[0],LOB[1],-1,0,LOB[2],LOB[3],m.lobby);
+/* walls: each in its own group, hidden when the camera is on its outer side */
+const walls=[];
+function wall(x0,z0,x1,z1,nx,nz,outer=true,h=WH){const g=G(world);const t=12,cx=(x0+x1)/2,cz=(z0+z1)/2;
+ const W=Math.abs(x1-x0)||t,D=Math.abs(z1-z0)||t;add(box(W,h,D),m.wall,cx+nx*t/2,h/2,cz+nz*t/2,g);
+ add(box(nx?1:W,12,nz?1:D),m.wallL,cx-nx*.6,6,cz-nz*.6,g);walls.push({g,cx,cz,nx,nz,outer});return g}
+const wN=wall(-282,0,1676,0,0,-1),wW=wall(-282,0,-282,1100,-1,0),wS=wall(-282,1100,1676,1100,0,1);
+wall(1676,778,1676,1100,1,0);
+wall(1676,-371,2434,-371,0,-1);wall(1676,-371,1676,0,-1,0);
+wall(2434,-371,2434,263,1,0);wall(2434,519,2434,778,1,0);
+wall(1676,778,2434,778,0,1);
+const wIn1=wall(1676,0,1676,573,1,0,false),wIn2=wall(1676,754,1676,778,1,0,false);
+/* hall details */
+bx(-282,-60,0,80,0,1100,m.stage);bx(-62,-58,0,80,0,1100,m.stageF);
+bx(-281,-275,20,320,40,1060,m.curtain,wW);
+for(let x=60;x<1600;x+=300)bx(x,x+210,95,265,1092,1096,m.wcur,wS);
+/* doors: dark-brown double doors (as in the photo) */
+const mDoor=mt(0x6b4a32),mFrame=mt(0x4e3626);
+function dbl(cx,cz,along,w,grp,th=6,open=false){const P=G(grp);P.L=M(Tr(cx,0,cz),Ry(along==='z'?Math.PI/2:0));
+ add(box(w+12,9,th+4),mFrame,0,210,0,P);for(const s of[-1,1])add(box(6,214,th+4),mFrame,s*(w/2+3),107,0,P);
+ if(open){for(const s of[-1,1]){const L=G(P);L.L=M(Tr(s*(w/2-1),0,0),Ry(s*Math.PI/2));add(box(w/2-2,204,5),mDoor,-s*(w/4-1),103,0,L);add(box(3,24,8),m.metal,-s*(w/2-10),100,0,L)}}
+ else{for(const s of[-1,1]){add(box(w/2-2,204,th),mDoor,s*(w/4),103,0,P);add(box(3,24,th+3),m.metal,s*6,100,0,P)}add(box(2,204,th+1),mFrame,0,103,0,P)}}
+dbl(263.5,3,'x',179,wN);dbl(1113,3,'x',152,wN);
+dbl(1682,125,'z',118,world,20);
+dbl(1682,663.5,'z',181,world,20,true);
+/* entrance (玄関) glass door */
+bx(2430,2438,0,230,263,519,m.glass);bx(2426,2442,230,240,263,519,m.frame);
+
+/* ---------- furniture ---------- */
+function desk(x,z,along){const P=G(world);P.L=M(Tr(x,0,z),Ry(along==='z'?Math.PI/2:0));
+ add(box(180,3,45),m.wood,0,70,0,P);add(box(180,4,1),m.edge,0,68,22.7,P);add(box(180,4,1),m.edge,0,68,-22.7,P);
+ for(const lx of[-82,82]){add(cyl(1.6,1.6,68,8),m.metal,lx,34,0,P);add(box(4,3,40),m.metal,lx,1.5,0,P)}}
+function partX(x,z0,z1){add(box(2,60,z1-z0),m.white,x,102,(z0+z1)/2);add(box(3,3,z1-z0),m.frame,x,133,(z0+z1)/2)}
+function partZ(z,x0,x1){add(box(x1-x0,60,2),m.white,(x0+x1)/2,102,z);add(box(x1-x0,3,3),m.frame,(x0+x1)/2,133,z)}
+function chair(x,z,ry,seat=0x8a8f96){const P=G(world);P.L=M(Tr(x,0,z),Ry(ry));const s=mt(seat);
+ add(box(42,4,40),s,0,45,0,P);add(box(42,28,3),s,0,80,-20,P);
+ for(const[a,b]of[[-19,-18],[19,-18],[-19,18],[19,18]])add(cyl(1.2,1.2,45,6),m.metal,a,22.5,b,P);
+ for(const a of[-19,19])add(cyl(1.2,1.2,50,6),m.metal,a,70,-21,P)}
+function laptop(x,z,ry){const P=G(world);P.L=M(Tr(x,72,z),Ry(ry));add(box(32,1.5,22),m.dark,0,.5,0,P);
+ const S=G(P);S.L=M(Tr(0,0,-11),Rx(-.25));add(box(32,21,1),m.dark,0,10.5,0,S);add(box(29,18,.3),m.pc,0,10.8,.7,S)}
+const floorTint=(x0,x1,z0,z1,c)=>bx(x0,x1,0,.6,z0,z1,mt(c));
+
+/* people */
+function limb(a,b,r,mm,P){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...d),u=d.map(v=>v/L);
+ const ax=[u[2],0,-u[0]],al=Math.hypot(...ax),ang=Math.acos(Math.max(-1,Math.min(1,u[1])));
+ const R=al<1e-6?(u[1]>0?I():Rx(Math.PI)):axisAngle(ax[0]/al,0,ax[2]/al,ang);
+ add(cyl(r,r*.9,L,10),mm,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,P,R);add(sph(r,10,8),mm,b[0],b[1],b[2],P)}
+function head(P,y){add(cyl(5.5,6,9,10),m.skin,0,y-14,-6,P);add(sph(12,18,14),m.skin,0,y,-5,P,Sc(1,1.15,1.05));add(sph(12.7,18,14,Math.PI*.62),m.hair,0,y+1,-5.5,P,M(Sc(1,1.15,1.08),Rx(-.55)))}
+const people=G(world);
+function seated(x,z,ry,cloth,pants=0x2f333a){const P=G(people);P.L=M(Tr(x-4*Math.sin(ry),0,z-4*Math.cos(ry)),Ry(ry));const c=mt(cloth),p=mt(pants);
+ for(const s of[-1,1]){limb([s*10,50,-4],[s*10,50,36],8,p,P);limb([s*10,50,36],[s*10,8,40],6.5,p,P);add(box(11,6,22),m.shoe,s*10,3,46,P)}
+ add(cyl(18,15,50,16),c,0,76,-6,P,Sc(1,1,.72));
+ for(const s of[-1,1]){add(sph(9,10,8),c,s*18,98,-6,P);limb([s*19,97,-6],[s*20,76,12],6.2,c,P);limb([s*20,76,12],[s*11,74,40],5.4,c,P)}
+ head(P,119)}
+function standing(x,z,ry,cloth,pants=0x2f333a){const P=G(people);P.L=M(Tr(x,0,z),Ry(ry));const c=mt(cloth),p=mt(pants);
+ for(const s of[-1,1]){limb([s*10,88,-4],[s*10,6,-4],7.5,p,P);add(box(11,6,22),m.shoe,s*10,3,1,P);limb([s*20,136,-6],[s*21,90,-3],5.6,c,P)}
+ add(cyl(18,15,52,16),c,0,114,-6,P,Sc(1,1,.72));for(const s of[-1,1])add(sph(9,10,8),c,s*18,137,-6,P);head(P,160)}
+
+/* ---------- layout (from the floor plan) ---------- */
+/* 事業: 5 blocks along the north wall, staff face south */
+floorTint(60,1040,10,200,0xdce6f4);
+for(let i=0;i<5;i++){const x0=100+i*180,xc=x0+90;desk(xc,82,'x');desk(xc,127,'x');partX(xc,60,150);
+ for(const dx of[-45,45]){chair(xc+dx,32,0);chair(xc+dx,188,Math.PI);if(xc+dx!==505){laptop(xc+dx,72,Math.PI);seated(xc+dx,32,0,ROLE.jig)}}}
+/* 年金・給与: 3 blocks along the south wall, staff face north */
+floorTint(60,680,830,1060,0xdfeedd);
+for(let i=0;i<3;i++){const x0=100+i*180,xc=x0+90;desk(xc,912,'x');desk(xc,957,'x');partX(xc,890,980);
+ for(const dx of[-45,45]){chair(xc+dx,1012,Math.PI);chair(xc+dx,855,0);if(xc+dx!==415){laptop(xc+dx,968,0);seated(xc+dx,1012,Math.PI,ROLE.kyu)}}}
+/* waiting seats in the hall: 3 rows 事業 (face north), 3 rows 給与・年金 (face south) */
+const WZ=[261,365,469,573,676,780];
+WZ.forEach((z,r)=>{for(let i=0;i<11;i++)chair(122+i*101,z,r<3?Math.PI:0,r<3?0x9fb4cf:0xa8c4a0)});
+/* 計算: long self-calculation desk + 6 seats */
+floorTint(1225,1660,0,600,0xf6ecc8);
+for(const z of[95,275,455])desk(1268,z,'z');
+[71,175,278,381,485,588].forEach(z=>chair(1340,z,Math.PI/2,0xe2cf8a));
+/* 計算 staff: 2 blocks (4 staff) + PC desk */
+for(const[z0,z1]of[[5,185],[185,365]]){const zc=(z0+z1)/2;desk(1526,zc,'z');desk(1571,zc,'z');partZ(zc,1504,1594);
+ for(const dz of[-45,45]){chair(1623,zc+dz,-Math.PI/2);chair(1471,zc+dz,Math.PI/2);laptop(1583,zc+dz,Math.PI/2);seated(1623,zc+dz,-Math.PI/2,ROLE.kei)}}
+desk(1526,455,'z');laptop(1526,455,Math.PI/2);
+/* printers / copiers at the stage front */
+/* on the stage (top y=80), at its front edge, positions from the floor plan */
+for(const[p0,p1,c0,c1]of[[30,74,80,176],[824,868,874,971]]){
+ for(const[z,c]of[[p0-17,0xb9cfe8],[p0-6,0xf0cd8c]]){add(box(15,2.4,9.6),mt(c),-76,81.2,z);add(box(14,.2,8.8),m.white,-76,82.5,z);add(box(15,.3,9.6),mt(c),-76,82.7,z)}
+ bx(-122,-66,80,122,p0,p1,m.gray);bx(-66,-64.5,92,100,p0+7,p1-7,m.dark);
+ bx(-124,-66,80,172,c0,c1,m.gray);bx(-120,-70,172,180,c0+6,c1-6,m.dark);for(const y of[100,122,144])bx(-66,-64.5,y,y+2,c0+8,c1-8,m.dark)}
+/* stacked chairs (序盤はイスを重ねておくだけ) */
+for(let k=0;k<6;k++)add(box(42,3,40),mt(0x8a8f96),1480,45+k*7,760);add(cyl(1.2,1.2,80,6),m.metal,1461,40,742);add(cyl(1.2,1.2,80,6),m.metal,1499,40,742);
+/* lobby: 入場待合席 20, 受付, 発券機, 案内 */
+for(const z of[54,158,261,365,468])for(const x of[1800,1901,2002,2103])chair(x,z,0,0x9a9a9a);
+floorTint(1790,2175,610,775,0xe6e0f2);
+desk(1891,703,'x');desk(2071,703,'x');
+[1838,1939,2016,2117].forEach((x,i)=>{chair(x,752,Math.PI);chair(x,648,0);if(i<2){seated(x,752,Math.PI,ROLE.uke);laptop(x,712,0)}});
+bx(2380,2430,0,140,140,200,m.gray);bx(2378,2382,90,130,150,190,m.red);
+standing(2296,184,-Math.PI/2,ROLE.an);
+/* ---------- text textures (cached) ---------- */
+const FONT='"Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",sans-serif';
+const TC={};const tc=(k,f)=>TC[k]||(TC[k]=f());
+function face(vw,vh,draw,k){return tc(k,()=>tex(512,512,g=>{g.setTransform(512/vw,0,0,512/vh,0,0);draw(g);}))}
+const T1=(g,t,x,y,fs,c='#1d2226',al='left',w=9999)=>{g.fillStyle=c;g.font=`bold ${fs}px ${FONT}`;g.textAlign=al;g.textBaseline='middle';g.fillText(t,x,y,w)};
+/* laptop screen: 640x400 virtual */
+const scrT=(title,rows,foot)=>face(640,400,g=>{g.fillStyle='#eef3f9';g.fillRect(0,0,640,400);g.fillStyle='#2f5d8a';g.fillRect(0,0,640,58);T1(g,title,20,31,32,'#fff');
+ rows.forEach((r,i)=>{const y=78+i*62,[a,b,c,hl]=r;g.fillStyle=hl?'#ffe08a':'#fff';g.fillRect(16,y,608,52);g.strokeStyle='#c3cfdd';g.lineWidth=2;g.strokeRect(16,y,608,52);
+  T1(g,a,28,y+27,32,'#1d2226','left',b===undefined?584:c===undefined?300:230);if(b!==undefined)T1(g,b,c===undefined?612:425,y+27,32,'#1d2226','right');if(c!==undefined)T1(g,c,612,y+27,32,hl?'#b3261e':'#1d2226','right')});
+ if(foot)T1(g,foot,320,374,25,'#566068','center',600)},'scr'+JSON.stringify([title,rows,foot]));
+const scrDone=face(640,400,g=>{g.fillStyle='#eef3f9';g.fillRect(0,0,640,400);g.fillStyle='#2f5d8a';g.fillRect(0,0,640,58);T1(g,'受付システム',20,31,32,'#fff');T1(g,'区分',60,130,30);g.fillStyle='#2e7d5b';g.fillRect(150,90,420,80);T1(g,'受付終了',360,131,46,'#fff','center');T1(g,'✓',320,275,150,'#2e7d5b','center')},'scrdone');
+/* paper: 420x600 virtual */
+const docT=(title,rows=[],tint='#dfe8f2')=>face(420,600,g=>{g.fillStyle='#fff';g.fillRect(0,0,420,600);g.fillStyle=tint;g.fillRect(0,0,420,100);T1(g,title,210,52,46,'#1d2226','center',400);
+ rows.forEach((r,i)=>{const y=150+i*62;if(r==='-'){g.fillStyle='#c4cbd2';g.fillRect(30,y-9,360,14)}else if(Array.isArray(r)){T1(g,r[0],26,y,36,'#1d2226','left',210);T1(g,r[1],394,y,36,r[2]||'#1d2226','right',200)}else T1(g,r,210,y,40,'#1d2226','center',390)});
+ g.strokeStyle='#8a929a';g.lineWidth=5;g.strokeRect(3,3,414,594)},'doc'+JSON.stringify([title,rows,tint]));
+const plateT=(lines,bg='#fff',fg='#1d2226',vw=400,vh=200)=>face(vw,vh,g=>{g.fillStyle=bg;g.fillRect(0,0,vw,vh);const n=lines.length,fs=Math.min(vh/(n*1.35),84);lines.forEach((l,i)=>T1(g,l,vw/2,vh/2+(i-(n-1)/2)*fs*1.25,fs,fg,'center',vw-24));g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=6;g.strokeRect(3,3,vw-6,vh-6)},'pl'+JSON.stringify([lines,bg,fg,vw,vh]));
+
+/* ---------- extra geometry ---------- */
+function torus(R0,r,s=28,q=10){const k='t'+[R0,r,s,q];if(cache[k])return cache[k];const P=[],N=[],T=[],X=[];
+ for(let i=0;i<=s;i++){const a=i/s*2*Math.PI;for(let j=0;j<=q;j++){const b=j/q*2*Math.PI,nx=Math.cos(b)*Math.cos(a),ny=Math.cos(b)*Math.sin(a),nz=Math.sin(b);P.push(R0*Math.cos(a)+r*nx,R0*Math.sin(a)+r*ny,r*nz);N.push(nx,ny,nz);T.push(0,0)}}
+ for(let i=0;i<s;i++)for(let j=0;j<q;j++){const a=i*(q+1)+j,b=a+q+1;X.push(a,b,a+1,b,b+1,a+1)}return cache[k]=geo(P,N,T,X)}
+function prism(w,h,d){const k='r'+[w,h,d];if(cache[k])return cache[k];const x=w/2,z=d/2,l=Math.hypot(h,x),nx=h/l,ny=x/l,P=[],N=[],T=[],X=[];
+ const q=(v,n)=>{const o=P.length/3;v.forEach(p=>{P.push(...p);N.push(...n);T.push(0,0)});X.push(o,o+1,o+2);if(v.length>3)X.push(o,o+2,o+3)};
+ q([[-x,0,z],[0,h,z],[0,h,-z],[-x,0,-z]],[-nx,ny,0]);q([[x,0,z],[x,0,-z],[0,h,-z],[0,h,z]],[nx,ny,0]);q([[-x,0,z],[x,0,z],[0,h,z]],[0,0,1]);q([[-x,0,-z],[0,h,-z],[x,0,-z]],[0,0,-1]);return cache[k]=geo(P,N,T,X)}
+
+for(const z of[14,808])add(box(24,.4,17),mt(0xffffff,docT('提出期限',['〇月〇日','-','-','-'],'#f6d7d2'),[1,1],1),-98,80.4,z+3,world,Ry(Math.PI/2));
+
+/* ---------- people ---------- */
+let dirty=true;
+function person(cloth,pants){const c=mt(cloth),p=mt(pants);const root=G(world),sit=G(root),st=G(root),bob=G(st);
+ for(const s of[-1,1]){limb([s*10,50,-4],[s*10,50,36],8,p,sit);limb([s*10,50,36],[s*10,8,40],6.5,p,sit);add(box(11,6,22),m.shoe,s*10,3,46,sit)}
+ add(cyl(18,15,50,16),c,0,76,-6,sit,Sc(1,1,.72));
+ for(const s of[-1,1]){add(sph(9,10,8),c,s*18,98,-6,sit);limb([s*19,97,-6],[s*20,76,12],6.2,c,sit);limb([s*20,76,12],[s*11,74,40],5.4,c,sit);add(sph(5,10,8),m.skin,s*10,74,45,sit)}
+ head(sit,119);
+ add(cyl(18,15,52,16),c,0,114,-6,bob,Sc(1,1,.72));for(const s of[-1,1])add(sph(9,10,8),c,s*18,137,-6,bob);head(bob,160);
+ const lg=[-1,1].map(s=>{const g=G(bob);limb([0,0,0],[0,-82,0],7.5,p,g);add(box(11,6,22),m.shoe,0,-85,5,g);g.s=s;return g});
+ const ag=[-1,1].map(s=>{const g=G(bob);limb([0,0,0],[0,-46,3],5.6,c,g);add(sph(5,10,8),m.skin,0,-50,3,g);g.s=s;return g});
+ const o={cloth:c,root,sit,st,bob,lg,ag,x:0,z:0,ry:0,pose:'sit',ph:0,carry:null,lift:0};place(o);return o}
+function place(o){o.root.L=M(Tr(o.x,0,o.z),Ry(o.ry));o.sit.vis=o.pose==='sit';o.st.vis=o.pose!=='sit';
+ const w=o.pose==='walk',sw=w?Math.sin(o.ph)*.42:0;o.bob.L=Tr(0,w?Math.abs(Math.cos(o.ph))*1.6:0,0);
+ o.lg.forEach(g=>{g.L=M(Tr(g.s*10,88,-4),Rx(g.s*sw))});o.ag.forEach(g=>{g.L=M(Tr(g.s*20,136,-6),Rx(o.lift?-o.lift:-g.s*sw*.8))});
+ if(o.carry)o.carry.L=M(Tr(o.x+Math.sin(o.ry)*38,106,o.z+Math.cos(o.ry)*38),Ry(o.ry),Rx(.5));dirty=true}
+const seatAt=(o,cx,cz,ry)=>{o.pose='sit';o.lift=0;o.ry=ry;o.x=cx-4*Math.sin(ry);o.z=cz-4*Math.cos(ry);o.root.vis=true;place(o)};
+const standAt=(o,x,z,ry)=>{o.pose='stand';o.lift=0;o.x=x;o.z=z;o.ry=ry;o.root.vis=true;place(o)};
+function lapSit(x,z,ry,cloth){const P=G(world);P.L=M(Tr(x-4*Math.sin(ry),0,z-4*Math.cos(ry)),Ry(ry));const c=mt(cloth),p=mt(0x3a3a40);
+ for(const s of[-1,1]){limb([s*10,50,-4],[s*10,50,36],8,p,P);limb([s*10,50,36],[s*10,8,40],6.5,p,P);add(box(11,6,22),m.shoe,s*10,3,46,P);
+  add(sph(9,10,8),c,s*18,98,-6,P);limb([s*19,97,-6],[s*19,66,4],6.2,c,P);limb([s*19,66,4],[s*12,58,30],5.4,c,P)}
+ add(cyl(18,15,50,16),c,0,76,-6,P,Sc(1,1,.72));head(P,119);return P}
+/* waiting residents; those on the business side can be hidden by a scene */
+const waitJ=[];[[324,261,Math.PI,0xa05a4a],[930,365,Math.PI,0x6a7f9a],[223,469,Math.PI,0x8a7a5a],[1031,261,Math.PI,0x9a6aa0],[829,469,Math.PI,0x5f8a8a],[223,676,0,0x7a8a9a],[728,573,0,0xb07a6a],[627,780,0,0x6a8a6a],[1901,158,0,0x7a6a9a],[2103,365,0,0xa07a5a]].forEach(a=>{const g=lapSit(...a);if(a[0]<1500&&a[1]<520)waitJ.push(g)});
+const R=person(0xb8c33a,0x4a4a52),S=person(ROLE.jig,0x2f333a),X=person(0xc97a5a,0x44444c),S2=person(ROLE.kyu,0x2f333a);
+
+/* ---------- demo desk ---------- */
+const lapG=G(world);add(box(32,1.5,22),m.dark,0,.5,0,lapG);
+const lidG=G(lapG);lidG.L=M(Tr(0,0,-11),Rx(-.25));add(box(32,21,1),m.dark,0,10.5,0,lidG);const screen=add(box(29,18,.3),mt(0xffffff,scrT('受付システム',[]),[1,1],1),0,10.8,.7,lidG);
+const lap2=G(world);add(box(32,1.5,22),m.dark,0,.5,0,lap2);const lid2=G(lap2);lid2.L=M(Tr(0,0,-11),Rx(-.25));add(box(32,21,1),m.dark,0,10.5,0,lid2);add(box(29,18,.3),m.pc,0,10.8,.7,lid2);
+const scr=t=>{screen.m=mt(0xffffff,t,[1,1],1);dirty=true};
+/* desk frame: +x = right and +z = toward the staff, seen from the staff side */
+const D=G(world);
+/* K=true: 給与・年金 side (left from the entrance), false: 事業・不動産など (right) */
+let K=true,SEAT,WAIT,NEAR,LZ,FA,ZP;
+const V=(x,z)=>K?[920-x,1040-z]:[x,z];
+function side(kyu){K=kyu;waitJ.forEach(g=>g.vis=true);SEAT=K?[415,855]:[505,188];WAIT=K?[324,676]:[627,365];NEAR=K?[425,780]:[526,261];LZ=K?818:222;FA=K?0:Math.PI;ZP=K?794:0;
+ const A=[Tr(505,72,72),Ry(Math.PI)],B2=[Tr(415,72,968),I()];lapG.L=M(...(K?B2:A));lap2.L=M(...(K?A:B2));D.L=K?Tr(415,71.6,928):M(Tr(505,71.6,112),Ry(Math.PI));
+ S.cloth.c=hex(K?ROLE.kyu:ROLE.jig);S2.cloth.c=hex(K?ROLE.jig:ROLE.kyu);R.cloth.c=hex(K?0xb8c33a:0x4fa8b0);staffSeat();if(K)seatAt(S2,505,32,0);else seatAt(S2,415,1012,Math.PI)}
+const staffSeat=()=>K?seatAt(S,415,1012,Math.PI):seatAt(S,505,32,0);
+const F0=G(world);
+
+/* ---------- per-scene props (removed when the scene changes) ---------- */
+const baseG=groups.length,baseI=items.length;
+let tags=[],marks=[];const tagLay=document.getElementById('tags');
+function wipe(){groups.length=baseG;items.length=baseI;marks=[];tags=[];tagLay.replaceChildren();S.carry=R.carry=X.carry=null;dirty=true}
+function up1(g){const p=g.p;g.L=M(Tr(p.x,p.y,p.z),Ry(p.ry),Rx(p.rx),Sc(p.s,p.s*p.sy,p.s));dirty=true}
+function pg(x=0,y=0,z=0,o={},par=D){const g=G(par);g.p={x,y,z,ry:0,rx:0,s:1,sy:1,...o};up1(g);return g}
+const C={biz:0x3f8f6a,home:0xe39a4a,no:0x9aa0a6,blue:0x5b86c4,roof:0x8a4b3a,wall:0xf3ead8};
+const paper=(x,z,title,rows,tint,o={})=>{const g=pg(x,.2,z,{s:.95,...o});add(box(21,.3,30),mt(0xffffff,docT(title,rows,tint),[1,1],1),0,0,0,g);g.tz=-19;return g};
+const plate=(x,z,lines,bg,fg,o={})=>{const g=pg(x,0,z,o),w=o.w||20,h=o.h||10;const q=G(g);q.L=M(Tr(0,h*.5,0),Rx(-.7));add(box(w,h,.8),mt(0xffffff,plateT(lines,bg,fg,w*20,h*20),[1,1],1),0,0,0,q);return g};
+const flat=(x,z,lines,bg,fg,w=20,h=12,o={})=>{const g=pg(x,.2,z,o);add(box(w,.4,h),mt(0xffffff,plateT(lines,bg,fg,w*20,h*20),[1,1],1),0,0,0,g);g.tz=-h/2-4;return g};
+/* house: left part (share a) coloured c1, right part c2 */
+function house(x,z,a=0,c1=C.biz,c2=C.home,o={}){const g=pg(x,0,z,o),w=30,h=15,d=20,k=w*a;
+ if(a>0)add(box(k,h,d),mt(c1),-w/2+k/2,h/2,0,g);if(a<1)add(box(w-k,h,d),mt(c2),w/2-(w-k)/2,h/2,0,g);
+ add(prism(w+4,9,d+3),mt(C.roof),0,h,0,g);add(box(5,9,.6),mt(0x6b4a32),7,4.5,d/2+.2,g);add(box(6,5,.6),mt(0xcfe3f2),-8,8,d/2+.2,g);return g}
+function flats(x,z,o={}){const g=pg(x,0,z,o);add(box(24,26,16),mt(C.biz),0,13,0,g);add(box(26,1.5,18),mt(0x5a6168),0,26.5,0,g);for(const y of[6,13,20])for(const a of[-7,0,7])add(box(4,4,.6),mt(0xe9f3fa),a,y,8.2,g);return g}
+function car(x,z,a=0,o={}){const g=pg(x,0,z,o),w=32,k=w*a;if(a>0)add(box(k,7,14),mt(C.biz),-w/2+k/2,6.5,0,g);if(a<1)add(box(w-k,7,14),mt(a>0?C.home:0xdfe4e8),w/2-(w-k)/2,6.5,0,g);
+ add(box(18,6,12.5),mt(0xbcd2e0),-1,12.8,0,g);add(box(18.4,1,13),mt(0xf2f4f5),-1,16.2,0,g);for(const s of[-10,10])for(const q of[-7,7])add(cyl(3.6,3.6,2.4,16),m.dark,s,3.6,q,g,Rx(Math.PI/2));return g}
+function can(x,z,o={}){const g=pg(x,0,z,o);add(box(10,13,6),mt(0xc43c35),0,6.5,0,g);add(box(6,2,2),mt(0x8a2a25),-1,14.5,0,g);add(cyl(1.2,1.2,5,8),mt(0xf0c040),4,14.5,0,g);return g}
+function phone(x,z,a=1,c=C.biz,o={}){const g=pg(x,0,z,o),q=G(g);q.L=M(Tr(0,11,0),Rx(-.35));add(box(13,23,1.4),m.dark,0,0,0,q);const h=20,k=h*a;add(box(11,k,.4),mt(c),0,-h/2+k/2,.8,q);if(a<1)add(box(11,h-k,.4),mt(C.home),0,h/2-(h-k)/2,.8,q);return g}
+function bar(x,z,h,c,w=10,o={}){const g=pg(x,0,z,{sy:.01,...o});add(box(w,h,w),mt(c),0,h/2,0,g);g.h=h;return g}
+const cube=(x,y,z,c,s=6,o={})=>{const g=pg(x,y,z,o);add(box(s,s,s),mt(c),0,s/2,0,g);return g};
+const slip=(x,y,z,ry=0,c=0xffffff,o={})=>{const g=pg(x,y,z,{ry,...o});add(box(8,.25,12),mt(0xffffff,docT('領収書',['-','-','-','-'],'#f1e3c8')),0,0,0,g);return g};
+function tray(x,z,t,c,o={}){const g=pg(x,0,z,o);add(box(34,.8,26),mt(c),0,.4,0,g);for(const[a,b,w,d]of[[0,-13,34,1],[0,13,34,1],[-17,0,1,26],[17,0,1,26]])add(box(w,3,d),mt(c),a,1.5,b,g);return g}
+function fig(x,z,c,o={}){const g=pg(x,0,z,o);add(cyl(3,4.6,12,14),mt(c),0,6,0,g);add(sph(3.6,14,10),m.skin,0,15.4,0,g);add(sph(3.8,14,10,Math.PI*.5),m.hair,0,15.8,0,g);g.tz=9;return g}
+/* circle / cross marks that always face the camera */
+function mark(ok,x,y,z,s=1,par=D){const g=pg(x,y,z,{s:.01},par);g.full=s;if(ok)add(torus(7,1.7),mt(0x1f9d63),0,0,0,g);else for(const a of[Math.PI/4,-Math.PI/4])add(box(19,3.6,3),mt(0xd3362d),0,0,0,g,axisAngle(0,0,1,a));marks.push(g);return g}
+const tagEl=(t,cls)=>{const e=document.createElement('span');e.className='tg '+(cls||'');e.textContent=t;e.style.display='none';tagLay.append(e);return e};
+/* tag(target, text): target = prop group, person or [x,y,z] in the desk frame */
+function tag(q,t,cls,dy){const o={q,e:tagEl(t,cls),dy:dy??(q.root?null:q.h?q.h+3:6)};tags.push(o);dirty=true;return o}
+const setTag=(o,t,cls)=>{o.e.textContent=t;if(cls!==undefined)o.e.className='tg '+cls;dirty=true};
+const bub=document.getElementById('bub');
+/* ---------- labels ---------- */
+const LB=[['事業・不動産など',560,190,110,'jig'],['給与・年金',370,190,950,'kyu'],['事業の待合席',600,130,365,'jig'],['給与・年金の待合席',600,130,676,'kyu'],['計算',1440,200,300,'kei'],['受付',1980,170,700,'uke'],['入場待合席（20席）',1950,150,260,''],['発券機',2405,190,170,''],['会場内案内',2296,215,184,'an'],['玄関（自動ドア締め切り）',2440,200,390,''],['出入口',1676,240,664,''],['閉切',263,235,10,'off'],['閉切',1113,235,10,'off'],['閉切',1676,235,125,'off'],['ステージ',-170,140,550,''],['プリンタ・コピー',-95,215,90,''],['プリンタ・コピー',-95,215,885,''],['序盤はイスを重ねておくだけ',1480,140,760,''],['PC',1526,110,455,'']];
+const lay=document.getElementById('labels');
+const LE=LB.map(([t,,,,c])=>{const d=document.createElement('span');d.className='lb '+c;d.textContent=t;lay.append(d);return d});
+let showLb=true,lbOn=true;
+
+/* ---------- draw ---------- */
+const Lgt=(()=>{const v=[-300,700,500],l=Math.hypot(...v);return v.map(x=>x/l)})();
+gl.enable(gl.DEPTH_TEST);
+function bind(g){gl.bindBuffer(gl.ARRAY_BUFFER,g.p);gl.enableVertexAttribArray(A.p);gl.vertexAttribPointer(A.p,3,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(A.n);gl.vertexAttribPointer(A.n,3,gl.FLOAT,false,0,0);
+ gl.bindBuffer(gl.ARRAY_BUFFER,g.t);gl.enableVertexAttribArray(A.t);gl.vertexAttribPointer(A.t,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.i)}
+const cam={tgt:[800,0,420],rad:1900,th:.12,ph:.85};
+const inside=(e)=>(e[0]>HALL[0]&&e[0]<HALL[1]&&e[2]>HALL[2]&&e[2]<HALL[3])||(e[0]>LOB[0]&&e[0]<LOB[1]&&e[2]>LOB[2]&&e[2]<LOB[3]);
+function draw(){const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!w||!h)return;
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(.93,.92,.9,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const t=cam.tgt,eye=[t[0]+cam.rad*Math.sin(cam.ph)*Math.sin(cam.th),t[1]+cam.rad*Math.cos(cam.ph),t[2]+cam.rad*Math.sin(cam.ph)*Math.cos(cam.th)];
+ const ins=inside(eye)&&eye[1]<WH;
+ const topv=cam.ph<.15;for(const W of walls)W.g.vis=topv?W.outer:W.outer?(eye[0]-W.cx)*W.nx+(eye[2]-W.cz)*W.nz<=0:ins;
+ const VP=mul(persp(45*Math.PI/180,w/h,5,9000),lookAt(eye,t,[0,1,0]));
+ gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform3fv(U.uL,Lgt);gl.uniform1i(U.uS,0);
+ for(const g of marks){const p=g.p,tl=Math.PI/2-cam.ph;g.L=M(Tr(p.x,p.y,p.z),Ry(cam.th-(K?0:Math.PI)),Rx(-tl),Sc(p.s,p.s,p.s))}
+ for(const g of groups)g.M=g.parent?mul(g.parent.M,g.L):g.L;
+ let lg=null;for(const o of items){if(!vis(o.grp))continue;if(o.g!==lg){bind(o.g);lg=o.g}const Mm=mul(o.grp.M,o.L);
+  gl.uniformMatrix4fv(U.uM,false,Mm);gl.uniformMatrix3fv(U.uN,false,nmat(Mm));gl.uniform3fv(U.uC,o.m.c);gl.uniform2fv(U.uR,o.m.rep);gl.uniform1f(U.uUn,o.m.un?1:0);
+  if(o.m.t){gl.uniform1f(U.uTx,1);gl.bindTexture(gl.TEXTURE_2D,o.m.t)}else gl.uniform1f(U.uTx,0);
+  gl.drawElements(gl.TRIANGLES,o.g.c,gl.UNSIGNED_SHORT,0)}
+ LB.forEach((l,i)=>{const e=LE[i],x=l[1],y=l[2],z=l[3];const cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12],cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13],cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
+  if(!showLb||!lbOn||(w<620&&(l[4]===''||l[4]==='off'))||cw<=0){e.style.display='none';return}const sx=(cx/cw*.5+.5)*w,sy=(1-(cy/cw*.5+.5))*h;
+  if(sx<-60||sx>w+60||sy<-20||sy>h+20){e.style.display='none';return}e.style.display='';e.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-50%)`});
+ /* scene tags: project, clamp inside the view, push apart when they overlap */
+ const bh=bub.hidden?0:bub.offsetHeight+10,done=[];
+ for(const g of tags){const q=g.q;let x,y,z,ok=true;if(Array.isArray(q)){const d=D.M;x=d[0]*q[0]+d[4]*q[1]+d[8]*q[2]+d[12];y=d[1]*q[0]+d[5]*q[1]+d[9]*q[2]+d[13];z=d[2]*q[0]+d[6]*q[1]+d[10]*q[2]+d[14]}
+  else if(q.root){x=q.x;z=q.z;y=q.pose==='sit'?146:190;ok=q.root.vis}else{const d=q.M,py=q.p?q.p.sy*q.p.s:1;x=d[12];z=d[14];y=d[13]+(q.h?q.h*py+4:g.dy);if(q.tz){x+=d[8]*q.tz;y=d[13]+3+d[9]*q.tz;z+=d[10]*q.tz}ok=vis(q)&&!(q.p&&q.p.s<.05)}
+  const cx=VP[0]*x+VP[4]*y+VP[8]*z+VP[12],cy=VP[1]*x+VP[5]*y+VP[9]*z+VP[13],cw=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];if(!ok||cw<=0){g.e.style.display='none';continue}
+  g.e.style.display='';const W=g.e.offsetWidth/2,H=g.e.offsetHeight/2;let sx=(cx/cw*.5+.5)*w,sy=(1-(cy/cw*.5+.5))*h;if(sx<-80||sx>w+80){g.e.style.display='none';continue}
+  sx=Math.max(W+4,Math.min(w-W-4,sx));sy=Math.max(H+44,Math.min(h-bh-H-4,sy));
+  for(let n=0;n<6;n++){const c=done.find(c=>Math.abs(c.x-sx)<c.W+W+2&&Math.abs(c.y-sy)<c.H+H+2);if(!c)break;sy=c.y+((sy<c.y||c.y+c.H+2*H+3>h-bh)&&c.y-c.H-2*H-3>40?-1:1)*(c.H+H+3)}
+  done.push({x:sx,y:sy,W,H});g.e.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-50%)`}}
+(function loop(){if(dirty){dirty=false;draw()}requestAnimationFrame(loop)})();
+new ResizeObserver(()=>{dirty=true}).observe(cv);
+
+/* ---------- input ---------- */
+let camTok=0;const ptrs=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{camTok++;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY,e.button])});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY,o[2]]);
+ const dx=e.clientX-o[0],dy=e.clientY-o[1];
+ if(ptrs.size===1&&(o[2]===2||e.shiftKey)){const s=cam.rad/700,c=Math.cos(cam.th),sn=Math.sin(cam.th);cam.tgt[0]+=-c*dx*s-sn*dy*s;cam.tgt[2]+=sn*dx*s-c*dy*s}
+ else if(ptrs.size===1){cam.th-=dx*.007;cam.ph=Math.min(1.5,Math.max(.02,cam.ph-dy*.005))}
+ else if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.rad=Math.min(4200,Math.max(45,cam.rad*pinch/d));pinch=d}
+ dirty=true});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const up=e=>{ptrs.delete(e.pointerId);pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();camTok++;cam.rad=Math.min(4200,Math.max(45,cam.rad*(1+e.deltaY*.001)));dirty=true},{passive:false});
+
+
+/* ---------- animation ---------- */
+let tk=0,fast=false;const ease=k=>k<.5?2*k*k:1-(-2*k+2)**2/2;
+const wait=ms=>{const t=tk;return new Promise((res,rej)=>setTimeout(()=>t===tk?res():rej(0),fast?1:ms))};
+function anim(dur,fn){const t=tk;if(fast)dur=1;return new Promise((res,rej)=>{const t0=performance.now();(function f(){if(t!==tk)return rej(0);const k=Math.min(1,(performance.now()-t0)/dur);fn(k);dirty=true;if(k<1)requestAnimationFrame(f);else res()})()})}
+function camTo(c,dur=1200){if(typeof c==='string')c=camOf(c);if(fast)dur=1;const ct=++camTok,s={tgt:cam.tgt.slice(),rad:cam.rad,th:cam.th,ph:cam.ph};const dth=((c.th-s.th)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;lbOn=c.rad>550;
+ const t0=performance.now();(function f(){if(ct!==camTok)return;const k=ease(Math.min(1,(performance.now()-t0)/dur));
+  cam.tgt=s.tgt.map((v,i)=>v+(c.tgt[i]-v)*k);cam.rad=s.rad+(c.rad-s.rad)*k;cam.th=s.th+dth*k;cam.ph=s.ph+(c.ph-s.ph)*k;dirty=true;if(k<1)requestAnimationFrame(f)})()}
+async function walk(o,pts,sp=300){o.pose='walk';for(const[x,z]of pts){const x0=o.x,z0=o.z,d=Math.hypot(x-x0,z-z0);if(d<1)continue;o.ry=Math.atan2(x-x0,z-z0);const p0=o.ph;
+ await anim(d/sp*1000,k=>{o.x=x0+(x-x0)*k;o.z=z0+(z-z0)*k;o.ph=p0+k*d/22;place(o)})}o.ph=0;o.pose='stand';place(o)}
+async function mv(g,to,dur=800){const f={...g.p};await anim(dur,k=>{const e=ease(k);for(const q in to)g.p[q]=f[q]+(to[q]-f[q])*e;up1(g)})}
+const all=(...a)=>Promise.all(a);
+const pop=(...gs)=>all(...gs.map(g=>{const s=g.full||g.p.s||1;return anim(350,k=>{g.p.s=Math.max(.01,s*(k<1?1.15*Math.sin(k*1.9)/Math.sin(1.9)*Math.min(1,k*1.2):1));if(k===1)g.p.s=s;up1(g)})}));
+const grow=(g,sy=1,dur=700)=>mv(g,{sy},dur);
+const WHO={s:['職員','me'],r:['住民',''],x:['別の住民',''],u:['受付の職員','me'],k:['計算コーナーの職員','me'],n:['','nar']};
+function say(who,t){bub.hidden=!t;if(!t)return;bub.className=WHO[who][1];bub.replaceChildren();if(WHO[who][0]){const b=document.createElement('b');b.textContent=WHO[who][0];bub.append(b)}bub.append(t);bub.classList.remove('pop');void bub.offsetWidth;bub.classList.add('pop');dirty=true}
+const talk=async(who,t,ms)=>{say(who,t);await wait(ms||Math.max(1500,700+t.length*95))};
+
+/* ---------- cameras and seats ---------- */
+const P1=Math.PI;
+const CAM={wide:{tgt:[800,0,420],rad:1900,th:.12,ph:.85},wait:{tgt:[600,30,230],rad:900,th:.1,ph:.95},hall:{tgt:[1250,20,470],rad:1750,th:.1,ph:.85},calc:{tgt:[1000,40,430],rad:1500,th:.2,ph:.9},uke:{tgt:[1900,70,690],rad:520,th:P1+.15,ph:1.05},
+ desk:{tgt:[514,86,150],rad:400,th:P1-.3,ph:1.15},top:{tgt:[505,80,118],rad:250,th:P1-.2,ph:.85},
+ mini:{tgt:[505,81,121],rad:134,th:P1,ph:.9},paper:{tgt:[505,74,111],rad:98,th:P1,ph:.5},pc:{tgt:[505,81.5,78],rad:44,th:P1,ph:1.2},duo:{tgt:[494,108,172],rad:360,th:P1-.25,ph:1.2},stage:{tgt:[200,40,150],rad:1050,th:.1,ph:.95},card:{tgt:[-70,82,22],rad:112,th:2.2,ph:.8},prn:{tgt:[-50,100,60],rad:330,th:.75,ph:1.15}};
+const CAMK={wait:{tgt:[400,30,810],rad:900,th:P1-.1,ph:.95},hall:{tgt:[1130,20,560],rad:1750,th:.1,ph:.85},calc:{tgt:[880,40,640],rad:1650,th:.12,ph:.9},stage:{tgt:[200,40,880],rad:1050,th:P1-.1,ph:.95},card:{tgt:[-70,82,816],rad:112,th:2.2,ph:.8},prn:{tgt:[-50,100,838],rad:330,th:P1-.75,ph:1.15}};
+CAM.kei={tgt:[1545,88,315],rad:300,th:.22,ph:1.08};
+CAM.kei2={tgt:[1541,74,325],rad:104,th:0,ph:.55};
+CAM.busy={tgt:[500,0,430],rad:1150,th:.12,ph:.82};
+CAM.ent={tgt:[640,0,560],rad:1300,th:P1/2,ph:.98};
+const LOCAL=['desk','top','mini','paper','pc','duo'];
+const camOf=n=>{const c=CAM[n];if(!K)return c;if(CAMK[n])return CAMK[n];if(!LOCAL.includes(n))return c;const[x,z]=V(c.tgt[0],c.tgt[2]);return{...c,tgt:[x,c.tgt[1],z],th:c.th+P1}};
+const KEI=[1471,320],KP=[[1412,640],[1412,320]],DOOR=[1740,664];
+const toDesk=o=>{const w=K?728:313,a=K?374:677,far=o===R&&Math.abs(o.z-WAIT[1])<30;return[...(far?[[o.x,w],[a,w],[a,LZ]]:[[o.x,LZ]]),[SEAT[0],LZ],[SEAT[0],K?850:192]]};
+async function sitDesk(o){await walk(o,toDesk(o));seatAt(o,...SEAT,FA)}
+/* the desks are all joined, so staff leave their seat and walk behind the row */
+const HP=()=>K?[[460,1006],[460,1068],[30,1068]]:[[460,34],[460,6],[30,6]];
+async function goPrinter(dz){standAt(S,K?415:505,K?1008:34,FA+P1);await wait(1100);await walk(S,[...HP(),[-28,dz+ZP]],230);S.ry=-P1/2;place(S)}
+async function backToSeat(){await walk(S,[...HP().reverse(),[K?415:505,K?1008:34]],330);staffSeat()}
+/* reset everything to the start of a scene */
+function setup(o={}){side(!o.j);wipe();say('',null);bub.hidden=true;const{r='seat',cam:c='desk',sc}=o;
+ if(r==='seat')seatAt(R,...SEAT,FA);else if(r==='wait')seatAt(R,...WAIT,FA);else if(r==='uke')seatAt(R,1939,648,0);else R.root.vis=false;
+ X.root.vis=false;staffSeat();const fp=['mini','paper','pc'].includes(c);S.root.vis=!fp;lapG.vis=c!=='mini'&&c!=='paper';
+ scr(sc||scrT('受付システム',[['受付番号','15番'],['状態','受付中']]));camTo(c)}
+/* switch viewpoint inside a scene */
+function look(c){const fp=['mini','paper','pc'].includes(c);S.root.vis=!fp;lapG.vis=c!=='mini'&&c!=='paper';camTo(c)}
+const q15='15番の方、こちらへどうぞ。';
+
+const idCard=(x,z)=>{const g=pg(x,.3,z,{s:1.15});add(box(22,.4,14),mt(0xffffff,face(440,280,q=>{q.fillStyle='#e4eef7';q.fillRect(0,0,440,280);q.fillStyle='#2f5d8a';q.fillRect(0,0,440,54);T1(q,'身分証（見本）',18,28,30,'#fff');q.fillStyle='#b9c6d2';q.fillRect(300,80,115,150);q.fillStyle='#7d8b98';q.beginPath();q.arc(357,135,30,0,7);q.fill();q.fillRect(318,178,78,52);T1(q,'氏名',22,100,32,'#566068');T1(q,'〇〇',110,100,40);T1(q,'住所',22,165,32,'#566068');T1(q,'〇〇町〇〇',110,165,36,'#1d2226','left',182);q.fillStyle='#b9c6d2';q.fillRect(22,215,230,14);q.strokeStyle='#5a7288';q.lineWidth=6;q.strokeRect(3,3,434,274)},'idc'),[1,1],1),0,0,0,g);g.tz=-11;return g};
+
+/* ---------- scenes: s=step, c=short title, x=text, f=animation ---------- */
+const Y8='令和8年分';
+const B=[
+/* 1 */
+{s:0,c:'左が給与・年金、右が事業など',x:'入り口に入って左側が給与・年金所得の方の申告受付、右側が事業（農業）、不動産など、給与・年金以外の所得がある方の申告受付を担当する。',o:{r:'none',cam:'ent'},f:async()=>{lbOn=false;standAt(R,1640,690,-P1/2);standAt(X,1640,640,-P1/2);const l=pg(470,60,960,{},world),q=pg(560,60,110,{},world);await wait(1500);say('n','入り口から見て、左が給与・年金、右が事業など');tag(l,'左 給与・年金','ok',110);await wait(900);tag(q,'右 事業・不動産など','warn',110);await wait(1500);const a=tag(R,'給与・年金の方');await walk(R,[[1190,728],[324,728],[324,705]],430);seatAt(R,...WAIT,0);await wait(700);a.e.remove();tags=tags.filter(t=>t!==a);const b=tag(X,'事業などの方');await walk(X,[[1190,313],[627,313],[627,335]],430);seatAt(X,627,365,P1)}},
+{s:0,c:'混み具合で窓口を使い分ける',x:'給与・年金の待ちが多く、事業などの待ちが少ない場合は、臨機応変に、事業などの窓口で給与・年金の受付を行ってよい。',o:{j:1,r:'none',cam:'busy'},f:async()=>{lbOn=false;R.cloth.c=hex(0xb8c33a);waitJ.forEach((g,i)=>g.vis=i===1);const cl=[0x8a7a5a,0x7a8a9a,0xa05a4a,0x6a8a6a,0x9a6aa0,0xb07a6a];
+  [[0,573],[1,573],[3,573],[4,573],[7,573],[8,573],[0,676],[2,676],[3,676],[4,676],[7,676],[8,676],[1,780],[2,780],[3,780],[6,780],[7,780]].forEach(([n,z],i)=>lapSit(122+n*101,z,0,cl[i%6]));seatAt(R,627,573,0);
+  const a=pg(425,60,676,{},world),b=pg(425,60,300,{},world);await wait(1300);say('n','待っている方の人数を見る');tag(a,'給与・年金：多い','ng',90);await wait(900);tag(b,'事業など：少ない','ok',90);await wait(1500);tag(R,'給与・年金の方');await talk('s','15番の方、こちらの窓口へどうぞ。');await walk(R,[[627,625],[677,625],[677,222],[505,222],[505,192]],260);seatAt(R,...SEAT,FA);await wait(500);tags.forEach(t=>t.e.remove());tags=[];look('desk');lbOn=false;await wait(700);tag(R,'給与・年金の方','ok');say('n','事業などの窓口で受け付けてよい')}},
+{s:0,c:'番号をシステムで取り、呼び出す',x:'受付番号はシステムで取り、システムで呼び出す。',o:{r:'wait',cam:'pc',sc:scrT('受付システム',[['次の番号','15番'],['状態','お待ち']],'［呼び出し］を押す')},f:async()=>{await wait(1900);scr(scrT('受付システム',[['次の番号','15番',undefined,1],['状態','呼び出し中',undefined,1]]));await wait(1300);look('wait');tag(R,'15番');await talk('s',q15);await sitDesk(R)}},
+{s:0,c:'受付を終えた順に呼ぶ',x:'呼ぶ順番は番号の早い順ではなく、受付を終えた順。',o:{r:'uke',cam:'uke'},f:async()=>{seatAt(X,1838,648,0);const a=tag(X,'12番 受付中','warn'),b=tag(R,'15番 受付中');await wait(1600);setTag(b,'15番 受付が終わった','ok');await talk('u','受付が終わりました。会場でお待ちください。');camTo('hall');await walk(R,[[1939,600],[1740,600],DOOR,[1190,664],[1190,728],[324,728],[324,705]],480);seatAt(R,...WAIT,FA);camTo('wait',900);await wait(700);await talk('s',q15);await sitDesk(R);say('n','12番より先に受付を終えた15番が、先に呼ばれる')}},
+{s:0,c:'計算コーナーに回った方は後になる',x:'経費や医療費の計算を終えておらず計算コーナーに案内された方は、順番が前後する（当然遅れる）。',o:{r:'wait',cam:'calc'},f:async()=>{standAt(X,1640,664,-P1/2);const a=tag(X,'13番 計算がまだ','warn'),b=tag(R,'15番');await wait(700);await walk(X,[[1412,664],...KP]);seatAt(X,...KEI,P1/2);setTag(a,'13番 職員が計算中','warn');await wait(700);await talk('s',q15);await sitDesk(R);setTag(b,'15番 先に案内','ok');await wait(500);setTag(a,'13番 計算が終わってから','warn');say('n','13番は、計算が終わってから呼ばれるので順番が後になる')}},
+{s:0,c:'反応がないときは名前も呼ぶ',x:'番号で何度呼んでも誰も反応しない場合は、「〜番でお待ちの〜様」と名前も合わせて呼ぶとよい。',o:{r:'wait',cam:'wait'},f:async()=>{const b=tag(R,'15番 気づいていない','warn');await talk('s','15番の方。');await talk('s','15番の方、いらっしゃいませんか。');await wait(400);await talk('s','15番でお待ちの〇〇様。');setTag(b,'15番 気づいた','ok');await talk('r','あ、はい！',900);await sitDesk(R)}},
+/* 2 */
+{s:1,c:'番号を確かめる',x:'席に来た方が、呼び出した番号の方か確認する。',o:{cam:'top'},f:async()=>{const t=plate(-24,-8,['15番'],'#fff6c8','#1d2226',{s:.01});t.full=1;await talk('s','15番の方でお間違いないですか？');await pop(t);await talk('r','はい、15番です。');await pop(mark(1,-24,20,-8,.8))}},
+{s:1,c:'違う方が座ることもある',x:'近くに座っているというだけで席につく人もいるので注意する。',o:{r:'wait',cam:'wait'},f:async()=>{seatAt(X,...NEAR,FA);const a=tag(X,'17番'),b=tag(R,'15番');await talk('s',q15);await sitDesk(X);await talk('s','15番の方でしょうか？');setTag(a,'17番 番号が違う','ng');await talk('x','いえ、17番です。近くにいたので…');await talk('s','番号でお呼びしますので、もう少しお待ちください。');await walk(X,[[SEAT[0],LZ],[NEAR[0],LZ]]);seatAt(X,...NEAR,FA);setTag(a,'17番','');say('',null);await sitDesk(R);setTag(b,'15番 本人','ok')}},
+/* 3 */
+{s:2,c:'受付票を受け取り、本人確認',x:'受付票を受け取り、本人確認をする（身分証を見せてもらい、受付票の氏名・住所と照らし合わせる。受付票には住民コードも記載されている）。',o:{cam:'top'},f:async()=>{await talk('s','受付票と身分証をお願いします。');say('r','はい、こちらです。');await wait(500);look('paper');
+  const a=paper(-19,-36,'受付票',[['番号','15番'],['住民コード','〇〇〇〇'],['氏名','〇〇 様'],['住所','〇〇町〇〇']],'#ffe9a0'),c=idCard(19,-34);await wait(700);await mv(a,{z:0},900);tag(a,'受付票');await mv(c,{z:-2},900);tag(c,'身分証');await wait(700);say('n','身分証と受付票の氏名・住所を照らし合わせる');await pop(mark(1,-19,3,10.5,.45),mark(1,19,4,11,.45));tag([0,1,20],'本人と確認できた','ok');await wait(1800);
+  say('s','ありがとうございます。身分証はお返しします。');marks.forEach(g=>g.vis=false);tags.forEach(t=>t.e.remove());tags=[];tag(a,'本人確認 済','ok');await mv(c,{z:-36},900)}},
+{s:2,c:'申告する人と申告内容',x:'申告に来ている人、申告が必要な人、申告内容を再確認する。',o:{cam:'duo'},f:async()=>{await talk('s','今日は、どなたの申告ですか？');tag(R,'申告に来ている人');await wait(700);await talk('r','母の分です。');standAt(X,...V(448,205),FA);tag(X,'申告が必要な人','warn');await wait(900);const p=plate(-26,-6,['年金収入','医療費控除を追加'],'#ffe9a0','#1d2226',{s:.01,w:26,h:18});p.full=1;await pop(p);tag(p,'申告内容','ok',24);await talk('s','医療費控除を追加する申告ですね。')}},
+{s:2,c:'システムのメモを確認',x:'受付で聞き取ったことは、システムのメモに残されているので、そこから確認する（例：昨年は〜の収入があったが今年はないとのこと、〜について詳しく聞きたいとのこと、立腹の様子なので注意、など）。',o:{cam:'pc',sc:scrT('受付のメモ',[['昨年の〇〇収入 → 今年はない'],['〇〇について詳しく聞きたい'],['立腹の様子。注意']])},f:async()=>{const r=[['昨年の〇〇収入 → 今年はない'],['〇〇について詳しく聞きたい'],['立腹の様子。注意']];await wait(1500);for(let i=0;i<3;i++){scr(scrT('受付のメモ',r.map((q,k)=>k===i?[q[0],undefined,undefined,1]:q)));await wait(1700)}look('desk');tag(R,'立腹の様子','ng');for(let k=0;k<3;k++)await anim(260,q=>{R.root.L=M(Tr(R.x+Math.sin(q*12)*2.5,0,R.z),Ry(R.ry))});place(R);await talk('s','お待たせして申し訳ありません。受付で伺った内容を確認しますね。')}},
+{s:2,n:1,c:'過年度分は受け付けない',x:'過年度分の申告は、申告会場では受け付けない。',o:{cam:'mini'},f:async()=>{const p=paper(0,-30,'令和7年分',['申告書類','-','-','-'],'#f3d2cf');await talk('r','去年の分も一緒にお願いできますか？');await mv(p,{z:-4});tag(p,'過年度分','ng');await pop(mark(0,0,5,0,.8));await talk('s','過年度分は、この会場では受け付けていません。');tags.length=0;tagLay.replaceChildren();marks.forEach(g=>g.vis=false);await mv(p,{z:-34});tag(p,'お返しする')}},
+/* 4 */
+{s:3,c:'計算は終わっているか',x:'前提として、計算が終わっているか。',o:{cam:'paper'},f:async()=>{const a=paper(-19,0,'計算用紙',[['医療費','？'],['合計','空欄','#b3261e']],'#ffe9a0',{s:.01}),b=paper(19,0,'計算用紙',[['医療費','記入あり'],['合計','記入あり','#1f7a4f']],'#ffe9a0',{s:.01});a.full=b.full=1;await pop(a);tag(a,'計算がまだ','ng',14);await pop(mark(0,-19,5,5,.6));await wait(900);await pop(b);tag(b,'計算が済んでいる','ok',14);await pop(mark(1,19,5,5,.6));await talk('s','計算はお済みですね。')}},
+{s:3,c:'令和8年分の書類がそろっているか',x:'令和8年分の所得、控除に関する書類を持って来ているか。',o:{cam:'mini'},f:async()=>{await talk('s','令和8年分の書類を見せていただけますか？');const d=[['源泉徴収票','所得','#dfe8f2'],['年金の源泉','所得','#dfe8f2'],['保険料控除','控除','#dcefe0']];for(let i=0;i<3;i++){const p=paper(0,-38,d[i][0],[Y8,'-','-','-'],d[i][2]);await mv(p,{x:-26+i*26,z:-2},650);tag(p,d[i][1],'ok')}await wait(400);await pop(...[-26,0,26].map(x=>mark(1,x,5,2,.55)));await talk('r','これで全部です。')}},
+{s:3,n:1,c:'昨年以前の書類では申告できない',x:'昨年以前の控除証明書や経費に関する資料をもとに、金額が同じだからと申告することはできない。',o:{cam:'mini'},f:async()=>{const p=paper(-18,-36,'控除証明書',['令和7年分','金額は同じ','-'],'#f3d2cf');await mv(p,{z:-2});tag(p,'令和7年分','ng',8);await talk('r','金額は同じなので、これでいいですか？');await pop(mark(0,-18,5,2,.7));await talk('s','令和8年分の証明書が必要です。');const q=paper(18,-2,'控除証明書',[Y8,'-','-'],'#dcefe0',{s:.01});q.full=.95;await pop(q);tag(q,Y8,'ok',8);await pop(mark(1,18,5,2,.7))}},
+/* 5 */
+{s:4,c:'計算が終わっていない方',x:'経費や医療費の計算について、受付で「計算が終わっている」と言って案内を受けた方や、確認した結果、申告を受け付けることができる状態になっていない場合（判断は各自で良い）が対象。',o:{r:'uke',cam:'uke'},f:async()=>{await talk('u','計算はお済みですか？');await talk('r','はい、終わっています。');seatAt(R,...SEAT,FA);look('mini');await wait(1100);const n=[[-14,-8,.4],[2,-14,-.5],[14,-4,.9],[-4,4,1.6],[10,8,-.2],[-18,8,-1],[20,-16,.3],[-26,-10,.7]].map(([x,z,r],i)=>slip(x,.3+i*.25,z,r,0,{s:.01}));n.forEach(g=>g.full=1.35);await pop(...n);tag([0,4,-26],'領収書がそのまま。合計がない','ng');await pop(mark(0,0,8,2,.9));say('n','受け付けられる状態でなければ、差し戻す（判断は各自で良い）')}},
+{s:4,c:'伝えて差し戻す',x:'計算が終わっていないので計算コーナーに差し戻すことを伝え、計算コーナーに差し戻す。',o:{cam:'desk'},f:async()=>{await talk('s','計算がまだですので、計算コーナーへお願いします。職員が計算します。');camTo('calc');await walk(R,[[SEAT[0],LZ],[1190,LZ],[1190,640],...KP],340);seatAt(R,...KEI,P1/2);tag(R,'計算コーナーへ','warn')}},
+{s:4,c:'計算コーナーでは職員が計算する',x:'計算コーナーは、申告者本人が持ってきた書類や聞き取った内容をもとに、職員が計算するコーナー。',o:{cam:'kei'},f:async()=>{seatAt(R,...KEI,P1/2);const W=(x,z,t,rw,tn,o={})=>{const g=pg(x,72,z,{s:.85,...o},world);add(box(21,.3,30),mt(0xffffff,docT(t,rw,tn),[1,1],1),0,0,0,g);g.tz=-19;return g};
+  await talk('k','書類を見せていただけますか？');const a=W(1508,322,'領収書',['-','-','-','-'],'#f1e3c8');tag(a,'持ってきた書類');await mv(a,{x:1530},900);await wait(500);await talk('k','こちらは、どなたの分ですか？');await talk('r','私の分です。',1200);const b=tag(R,'聞き取り','warn');await wait(900);
+  camTo('kei2',1000);const c=W(1554,322,'計算用紙',[['書類の分','〇〇円'],['聞き取り','〇〇円'],['合計','〇〇円','#1f7a4f']],'#ffe9a0',{s:.01});c.full=.85;say('n','書類と聞き取りをもとに、職員が計算する');await pop(c);tags.forEach(t=>t.e.remove());tags=[];tag(c,'職員が計算','ok');await wait(1700);await pop(mark(1,1554,76,330,.4,world));say('n','計算が終わってから、申告受付に進む')}},
+/* 6 */
+{s:5,c:'昨年度の画面を開いて比べる',x:'必ず昨年度分の申告画面も開き、差異とメモを確認する。例：「昨年度は〜の収入もあったようですが、今年はありませんでしたか？」「〜保険の控除証明書は今年はなかったですか？」、修繕費が大きく増えていた場合は「工事や修理をされましたか？」',o:{j:1,cam:'pc',sc:scrT('昨年度と今年の比較',[['項目','昨年度','今年'],['〇〇収入','あり','なし'],['〇〇保険','あり','なし'],['修繕費','少ない','多い']])},f:async()=>{const r=[['項目','昨年度','今年'],['〇〇収入','あり','なし'],['〇〇保険','あり','なし'],['修繕費','少ない','多い']],h=i=>scr(scrT('昨年度と今年の比較',r.map((q,k)=>k===i?[...q,1]:q)));await wait(1500);h(1);await talk('s','昨年度は〇〇の収入もあったようですが、今年はありませんでしたか？');h(2);await talk('s','〇〇保険の控除証明書は、今年はなかったですか？');h(3);await wait(1100);look('mini');const a=bar(-24,-4,8,C.no),b=bar(-6,-4,28,0xd9822b),k=house(22,-6,0,C.biz,C.wall,{s:.01});k.full=.85;tag(a,'修繕費 昨年度');await grow(a);tag(b,'修繕費 今年','warn');await grow(b);await pop(k);await talk('s','工事や修理をされましたか？')}},
+{s:5,c:'計算コーナーの計算も確かめる',x:'計算コーナーでの計算を終えて受け付ける場合も、計算が誤っていることがあるので注意する。',o:{cam:'paper'},f:async()=>{const a=paper(-19,0,'計算用紙',[['A','3,000'],['B','5,000'],['C','2,000'],['合計','12,000','#b3261e']],'#ffe9a0');tag(a,'計算コーナーの計算','',14);await wait(1200);const b=paper(19,0,'確かめ',[['A','3,000'],['B','5,000'],['C','2,000'],['合計','10,000','#1f7a4f']],'#dcefe0',{s:.01});b.full=.95;await pop(b);tag(b,'受付で確かめた計算','ok',14);await pop(mark(0,-19,4,11,.45),mark(1,19,4,11,.45));say('n','合計が合わない。計算済みでも必ず確かめる（金額は例）')}},
+{s:5,h:'経費を自分で計算してきた場合（事業・不動産など）',c:'事業分・家事分・経費にならないもの',x:'事業（農業）・不動産の経費を自分で計算して記入してきた場合は、家事分と混ざりやすい、按分していないことが多い、経費とならないものも含まれがち。',o:{j:1,cam:'mini'},f:async()=>{const k=[0,1,2,0,1,0,2,1,0],col=[C.biz,C.home,C.no],n=k.map((c,i)=>{const g=cube((i%3-1)*6.4,Math.floor(i/3)*6.2,-6,col[c]);g.k=c;return g});const t=tag([0,24,-6],'自分で計算した経費');await wait(1700);t.e.remove();tags.length=0;const cnt=[0,0,0];await all(...n.map(g=>{const j=cnt[g.k]++;return mv(g,{x:-27+g.k*27+(j%2)*6.4-3.2,y:Math.floor(j/2)*6.2,z:-6},1300)}));tag([-27,16,-6],'事業分','ok');tag([0,12,-6],'家事分','warn');tag([27,10,-6],'経費にならない','ng');say('n','混ざっているものを分ける')}},
+{s:5,k:'租税公課',c:'租税公課',x:'不動産経費の「租税公課」なら、不動産所得を得ている（貸している）分の固定資産税のみで、自宅分は含まれない。事業経費で自宅に作業場がある場合も、少なくとも自宅分全額は経費にならない（按分が必要）。所得税・住民税は経費にならないが、軽自動車税や商工会の会費は経費として認められる。',o:{j:1,cam:'mini'},f:async()=>{const a=flats(-22,-6,{s:.01}),b=house(20,-6,0,C.biz,C.home,{s:.01});a.full=.95;b.full=.95;say('n','不動産経費：固定資産税は、貸している分だけ');await pop(a,b);tag(a,'貸している建物','ok',44);tag(b,'自宅','ng',42);await pop(mark(1,-22,12,10),mark(0,20,12,10));await wait(2600);
+  wipe();const h=house(0,-6,.35,C.biz,C.home,{s:.01});h.full=1.5;say('n','事業経費：自宅に作業場があれば、作業場の分だけ（按分）');await pop(h);tag([-31,16,6],'作業場の分','ok');tag([31,16,6],'自宅の分','ng');await pop(mark(1,-15,5,17,.6),mark(0,9,5,17,.6));await wait(2600);
+  wipe();say('n','税金や会費でも、経費になるものとならないものがある');const d=[['所得税',0,-21,-20],['住民税',0,21,-20],['軽自動車税',1,-21,8],['商工会の会費',1,21,8]];for(const[t,ok,x,z]of d){const p=plate(x,z,[t],ok?'#dcefe0':'#f3d2cf','#1d2226',{s:.01,w:34,h:11});p.full=1;await pop(p);await pop(mark(ok,x,15,z,.6))}}},
+{s:5,k:'水道光熱費',c:'水道光熱費',x:'自宅が事業の作業場の場合、家事按分が必要（自宅使用分と分ける）。',o:{j:1,cam:'mini'},f:async()=>{const h=house(-8,-6,0,C.biz,C.wall,{s:.01});h.full=1.2;await pop(h);const w=pg(24,8,-4,{s:.01});w.full=1;add(sph(5,16,12),mt(0x4a9ad8),0,0,0,w);add(cyl(.2,3.9,7,14),mt(0x4a9ad8),0,5.6,0,w);const l=pg(36,9,-4,{s:.01});l.full=1;add(sph(5,16,12),mt(0xf5c93b),0,2,0,l);add(cyl(2.4,2.4,5,12),m.metal,0,-4,0,l);await pop(w,l);tag(w,'水道',''  ,13);tag(l,'電気','',13);await wait(2000);wipe();const k=house(0,-6,.35,C.biz,C.home,{});k.p.s=1.5;up1(k);tag([-31,16,6],'作業場で使う分','ok');tag([31,16,6],'自宅で使う分','warn');await pop(mark(1,-15,5,17,.6));await talk('s','作業場で使う分は、どのくらいですか？');say('n','自宅で使う分を分けて、作業場の分だけを経費にする')}},
+{s:5,k:'通信費',c:'通信費',x:'携帯電話を分けている（2台持ち）場合は全額、1台のみの場合は家事按分が必要。',o:{j:1,cam:'mini'},f:async()=>{const a=phone(-17,-4,1,C.biz,{s:.01}),b=phone(17,-4,1,C.home,{s:.01});a.full=b.full=1;say('n','2台持ち：仕事用の携帯は全額');await pop(a,b);tag(a,'仕事用 全額','ok',30);tag(b,'自宅用','',30);await pop(mark(1,-17,12,10,.7));await wait(2500);wipe();const c=phone(0,-4,.5,C.biz,{s:.01});c.full=1.3;say('n','1台だけ：仕事と自宅で按分する');await pop(c);tag([-22,22,-8],'自宅の分','warn');tag([-22,8,0],'仕事の分だけ経費','ok')}},
+{s:5,k:'接待交際費',c:'接待交際費',x:'収入に対して過大といえる場合や、前年と比べて金額が大きく上がっている場合は確認した方が良い。',o:{j:1,cam:'mini'},f:async()=>{const a=bar(-12,-6,24,C.blue),b=bar(12,-6,19,0xd9822b);say('n','収入に対して大きすぎないか');tag(a,'収入');await grow(a);tag(b,'接待交際費','warn');await grow(b);await wait(1800);wipe();const c=bar(-12,-6,7,C.no),d=bar(12,-6,26,0xd9822b);say('n','前年から大きく増えていないか');tag(c,'前年');await grow(c);tag(d,'今年','warn');await grow(d);await wait(900);await talk('s','接待交際費が前年より増えていますが、内容を教えていただけますか？')}},
+{s:5,k:'損害保険料',c:'損害保険料',x:'生命保険料控除、地震保険料控除となるようなものを計上している場合がある。',o:{j:1,cam:'mini'},f:async()=>{const a=tray(-20,-4,'',0xbfd4c6),b=tray(20,-4,'',0xc9d3ea);tag([-20,2,14],'経費（損害保険料）');tag([20,2,14],'控除');const p=[['事業用の保険','#dcefe0'],['生命保険料','#f6e2bd'],['地震保険料','#f6e2bd']].map((q,i)=>flat(-20,-12+i*8,[q[0]],q[1],'#1d2226',30,8,{y:1.2+i*.5}));await wait(1700);say('n','生命保険料や地震保険料が、経費に混ざっていないか');await mv(p[1],{x:20,z:-9,y:9},500);await mv(p[1],{y:1.2},250);await mv(p[2],{x:20,z:2,y:9},500);await mv(p[2],{y:1.2},250);tag([20,8,-18],'控除として申告','ok')}},
+{s:5,k:'消耗品費',c:'消耗品費（ガソリン代）',x:'特にガソリン代。車1台の場合は家事按分が必要（全額は認められない）。',o:{j:1,cam:'mini'},f:async()=>{const a=car(-8,-4,0,{s:.01}),b=can(24,-2,{s:.01});a.full=1.1;b.full=1;await pop(a,b);tag(a,'車は1台','',24);tag(b,'ガソリン代 全額？','ng',22);await pop(mark(0,24,8,10,.7));await wait(1900);wipe();const c=car(0,-4,.6,{});c.p.s=1.5;up1(c);tag([-30,22,-4],'仕事の分だけ経費','ok');tag([33,20,0],'自家用の分','warn');say('n','仕事と自家用で按分する')}},
+{s:5,c:'按分率をそろえる',x:'按分率をそろえる（軽自動車税を家事按分して6割を経費にしたら、その軽自動車のガソリン代（消耗品費）も6割で按分する）。',o:{j:1,cam:'mini'},f:async()=>{const row=(z,n)=>[...Array(10)].map((_,i)=>{const g=cube(-27+i*6,0,z,i<n?C.biz:C.home,5.2);return g});row(-22,6);tag([0,8,-24],'軽自動車税 6割','ok');const f=row(4,10);const t=tag([0,8,2],'ガソリン代 10割','ng');await wait(1400);const x=mark(0,34,8,4,.7);await pop(x);say('n','同じ車なのに、割合が違っている');await wait(1900);x.vis=false;for(let i=9;i>5;i--){items.filter(o=>o.grp===f[i]).forEach(o=>o.m=mt(C.home));await mv(f[i],{y:4},90);await mv(f[i],{y:0},90)}setTag(t,'ガソリン代も6割','ok');await pop(mark(1,34,8,4,.8));say('n','同じ車の経費は、同じ割合にそろえる')}},
+{s:5,h:'控除・そのほかの確認',c:'控除証明書は確認したら返す',x:'確定申告、住民税申告いずれの場合も、社会保険料控除（国保普徴、介護普徴、年金保険料、任意継続保険料等）、生命保険料、地震保険料の控除証明書は添付又は提示。何年分か、誰の分か、金額を確認して入力すれば本人に返してよい。',o:{cam:'paper'},f:async()=>{const p=paper(0,0,'控除証明書',[['何年分',Y8],['誰の分','〇〇 様'],['金額','〇〇円'],'-'],'#dcefe0',{s:1.1});await wait(900);for(const[t,z]of[['① 何年分か',-9],['② 誰の分か',-3],['③ 金額',3]]){tag([-26,1,z],t,'ok');await wait(900)}await talk('s','確認して入力しました。証明書はお返しします。');look('mini');tags.forEach(t=>t.e.remove());tags=[];await wait(700);await mv(p,{z:-34},1000);tag(p,'本人に返してよい','ok',8)}},
+{s:5,c:'医療費控除は明細書を作る',x:'医療費控除は明細書を必ず作成する（セルフメディケーションか否か、誰の分、医療機関（「〜医院他」とまとめてよい）、人ごとの合計額と総額を記載）。',o:{cam:'mini'},f:async()=>{const n=[...Array(8)].map((_,i)=>slip([-16,4,18,-6,12,-20,0,22][i],.3+i*.25,[-10,-16,-6,4,8,8,-4,-18][i],i*.7));tag([0,6,-4],'医療費の領収書');await wait(1500);tags.forEach(t=>t.e.remove());tags=[];say('n','人ごとに分ける');await all(...n.map((g,i)=>mv(g,{x:i%2?17:-17,z:-6,y:.3+i*.3,ry:0,s:1.3},1000)));tag([-17,6,-6],'本人の分');tag([17,6,-6],'家族の分');await wait(1500);wipe();look('paper');const p=paper(0,0,'医療費控除の明細書',[['区分','医療費控除'],['本人','〇〇医院他'],['　合計','〇〇円'],['家族','△△医院他'],['　合計','〇〇円'],['総額','〇〇円','#1f7a4f']],'#dcefe0',{s:.01});p.full=1.15;await pop(p);await talk('s','セルフメディケーション税制か、通常の医療費控除かも確認します。');tag([27,1,-5],'誰の分・医療機関','ok');tag([27,1,4],'人ごとの合計','ok');tag([27,1,12],'総額','ok')}},
+{s:5,c:'控除を足しても税額が変わらない方',x:'非課税や均等割のみの方は、控除を追加しても税額に変動はないことを伝え、本人が了承すれば受け付けないこともできる。',o:{cam:'mini'},f:async()=>{const a=bar(-16,-6,12,C.blue,12),b=bar(16,-6,12,C.blue,12);tag([-18,0,12],'今の税額');await grow(a);const c=plate(16,-6,['控除'],'#dcefe0','#1d2226',{y:34,w:16,h:8});await wait(500);tag([18,0,12],'控除を足した税額');b.p.sy=.01;await all(grow(b),mv(c,{y:18},900));await wait(300);const t=tag([0,14,-6],'変わらない','warn');await talk('s','控除を追加しても税額は変わりませんが、よろしいですか？');await talk('r','はい、それなら大丈夫です。');setTag(t,'了承があれば受け付けないこともできる','ok')}},
+{s:5,c:'「年分」と「年度分」',x:'どの課税資料でも「〜年分」「〜年度分」は、本人や作成者（給報を作成した事業所等）が混同しやすいので特に注意する。',o:{cam:'mini'},f:async()=>{const a=plate(-20,-6,['令和8','年分'],'#dfe8f2','#1d2226',{s:.01,w:26,h:18}),b=plate(20,-6,['令和9','年度分'],'#f6e2bd','#1d2226',{s:.01,w:26,h:18});a.full=b.full=1;await pop(a);tag([-20,2,8],'令和8年中の所得');await wait(1100);await pop(b);tag([20,2,8],'その所得の住民税');await wait(700);tag([0,27,-10],'混同しやすい','ng');say('n','源泉徴収票や給報の「年」が、どちらの意味かを確かめる')}},
+{s:5,c:'ほかに持って来ていないか',x:'一通り作り終えたら、ほかに持って来ているものはないか確認する（印刷し、説明・確認も終えた後に「これもあったんだった！」と出してくる方もいる）。',o:{cam:'top'},f:async()=>{await talk('s','印刷する前に、ほかに持って来ている書類はありませんか？');const p=paper(4,-44,'控除証明書',[Y8,'-','-'],'#dcefe0',{y:-14,s:.7});await talk('r','これもあったんだった！',900);await mv(p,{y:14,z:-30},500);await mv(p,{y:.4,z:-6,x:-25},600);tag(p,'印刷の前に気づけた','ok');await wait(300)}},
+{s:5,c:'電話番号を確かめる',x:'電話番号の登録がない場合は聞き取る。ある場合も、変わりはないか確認する。',o:{cam:'pc',sc:scrT('連絡先',[['電話番号','登録なし',undefined,1]])},f:async()=>{await wait(1100);await talk('s','日中つながる電話番号を教えていただけますか？');scr(scrT('連絡先',[['電話番号','聞いて登録',undefined,1]]));await wait(1700);scr(scrT('連絡先',[['電話番号','登録あり',undefined,1]]));await talk('s','登録の電話番号に、お変わりはありませんか？');look('top');const p=phone(-24,-6,1,C.blue,{s:.01});p.full=.9;await pop(p);await talk('r','はい、変わっていません。')}},
+{s:5,c:'還付・追徴のハガキは交付のみ',x:'還付と追徴で、口座情報を記載してもらうハガキが異なるので注意する。ハガキは交付のみで、記入と提出は本人にしてもらう。「書いて出してください。期限があるので、その期限までに出してください」と案内する。期限は年によって変わるので、プリンタの横のハガキに添えてある文書で確認する。',o:{cam:'desk'},f:async()=>{await talk('s','還付になりますので、口座情報を書いていただくハガキをお持ちします。');camTo('stage');await goPrinter(36);camTo('card',900);await wait(1000);
+  const a=pg(-58,66,8+ZP,{},world),b=pg(-58,66,30+ZP,{},world),e=pg(-98,84,17+ZP,{},world);tag(a,'還付用','ok',4);tag(b,'追徴用','warn',4);say('n','還付用と追徴用を取り違えない');await wait(2300);tag(e,'期限の文書','ng',8);say('n','期限は年で変わる。横の文書で確認する');await wait(2300);S.lift=.75;place(S);const h=pg(-76,83.2,13+ZP,{},world);add(box(15,.3,9.6),mt(0xb9cfe8),0,0,0,h);await mv(h,{y:101,x:-62,z:16+ZP},900);await wait(400);
+  wipe();staffSeat();look('mini');const q=flat(0,14,['口座情報','（還付）'],'#cfe0f2','#1d2226',26,18,{s:1.1});await mv(q,{z:-2},800);const t=tag(q,'還付の方には還付用','ok');await talk('s','こちらのハガキに口座情報を書いて、出してください。');const d=plate(27,2,['期限','〇月〇日'],'#f6d7d2','#1d2226',{s:.01,w:22,h:16});d.full=1;await pop(d);await talk('s','期限がありますので、〇月〇日までに出してください。');setTag(t,'交付のみ。記入・提出は本人','ok');await mv(q,{z:-26},900);await talk('r','わかりました。',1000)}},
+{s:5,c:'控えの渡し方（住申と確申）',x:'控えの扱いは、住申と確申で違う。',l:['住申（住民税申告書）：控えは、必要な方にだけ渡せばよい','確申（確定申告書）：印刷すると、控えも一緒に出てくる'],o:{cam:'paper'},f:async()=>{const J='#b9d3f0',Q='#f3d38f',mk=(x,t,c)=>{const g=flat(x,4,t,c,'#1d2226',17.5,24,{s:.01});g.full=1;return g};add(box(.5,.3,44),mt(0x6b4a32),0,.2,0,D);
+  const h1=flat(-21.5,-16,['住申（住民税申告書）'],J,'#1d2226',37,8,{s:.01});h1.full=1;const a=mk(-31,['住申'],'#ffffff');await pop(h1,a);say('n','住申：控えは、必要な方にだけ渡す');await wait(900);const b=mk(-12,['住申の','控え'],'#dbe7f5');await pop(b);tag([-21.5,1,21],'控えは必要な方だけ');await wait(2300);
+  const h2=flat(21.5,-16,['確申（確定申告書）'],Q,'#1d2226',37,8,{s:.01});h2.full=1;const c=mk(12,['確申'],'#ffffff');await pop(h2,c);say('n','確申：印刷すると、控えも一緒に出てくる');const d=mk(12,['確申の','控え'],'#f8e8c4');d.p.s=1;d.p.y=0;up1(d);await mv(d,{x:31,y:.4},1000);tag([21.5,1,21],'控えも一緒に出る','warn')}},
+/* 7 */
+{s:6,c:'確申で印刷する方',x:'確定申告で受け付けなければならない方（特別控除を効かせるために確定申告すべき方を含む）、所得税還付の申告を希望する方は、確申で印刷する。',o:{cam:'mini'},f:async()=>{plate(0,-22,['確申で印刷'],'#dcefe0','#1d2226',{w:44,h:14});const d=[['確定申告の義務',-28],['特別控除を使う',0],['所得税の還付を希望',28]];const f=[];for(const[n,x]of d){const g=fig(x,12,C.blue,{s:.01});g.full=1;await pop(g);f.push(g);tag(g,n,'',x?21:27);await wait(900)}await all(...f.map((g,i)=>mv(g,{x:(i-1)*22,z:-2},1000)));await pop(mark(1,32,8,-20,.7));say('n','この3つに当てはまる方は、確申で印刷する')}},
+{s:6,h:'確定申告の義務がある方（国税庁「令和8年分 確定申告の手引き」3〜4ページなどによる）',k:'共通の考え方',c:'義務の有無：所得税が残るか',x:'所得の合計（譲渡所得や山林所得を含む）から所得控除を引き、税率を掛けて、配当控除を引く（給与がある方は、年末調整で受けた住宅ローン控除も引く）。それでも所得税が残る方が対象。計算の結果、還付になるだけの方に義務はない。',o:{cam:'mini'},f:async()=>{const a=bar(-28,-4,26,C.blue),b=bar(-10,-4,16,C.no),d=bar(8,-4,10,0xd9822b);tag(a,'所得の合計');await grow(a);tag(b,'所得控除');await grow(b);say('n','所得の合計から所得控除を引く');await wait(1300);tag(d,'残り','warn');await grow(d);await wait(900);const p=plate(29,0,['所得税が','残る'],'#f6e2bd','#1d2226',{s:.01,w:22,h:16});p.full=1;await pop(p);say('n','税率を掛けて、所得税が残る方が対象')}},
+{s:6,k:'給与がある方',c:'義務：給与がある方',x:'大部分の方は年末調整で済む。所得税が残り、次のどれかに当てはまる方は義務がある。',l:['給与の収入が2,000万円を超える','給与が1か所で、その全部が源泉徴収の対象になり、給与・退職以外の所得が合計20万円を超える（例：ほかに公的年金等の収入が80万円、65歳以上（昭和37年1月1日以前生まれ）は130万円を超える）','給与が2か所以上で、その全部が源泉徴収の対象になり、年末調整されなかった給与の収入と、給与・退職以外の所得の合計が20万円を超える（ただし、給与の収入の合計から所得控除（雑損・医療費・寄附金・基礎控除を除く）を引いた額が150万円以下で、給与・退職以外の所得が20万円以下なら不要）','同族会社の役員やその親族で、会社から給与のほかに貸付金の利子、店舗・工場の賃貸料、機械・器具の使用料などを受け取っている','災害減免法で、給与の源泉徴収の猶予や還付を受けた','家事使用人や在日外国公館の職員など、源泉徴収されない給与を受けている'],o:{cam:'mini'},f:async()=>{const d=[['給与収入','2,000万円超'],['ほかの所得','20万円超'],['2か所以上','計20万円超'],['同族会社の','役員など'],['災害減免の','猶予・還付'],['源泉徴収','されない給与']];say('n','どれか1つに当てはまり、所得税が残る方');for(let i=0;i<6;i++){const p=plate(-29+i%3*29,i<3?-22:4,d[i],i<3?'#dfe8f2':'#f6e2bd','#1d2226',{s:.01,w:27,h:15});p.full=1;await pop(p);await wait(750)}}},
+{s:6,k:'年金だけの方',c:'義務：年金だけの方',x:'公的年金等の雑所得から所得控除を引いて残額がある方が対象。ただし、年金の収入が400万円以下で、そのすべてが源泉徴収の対象になり、ほかの所得が20万円以下なら、申告は不要。残額があって次のどれかに当てはまる方は義務がある。',l:['年金の収入が400万円を超える','年金以外の所得が20万円を超える','国外で支払われる外国の年金など、源泉徴収の対象にならない年金を受けている（所得税法203条の7により源泉徴収を要しない年金は、ここには含めない）'],o:{cam:'mini'},f:async()=>{const a=plate(-18,-14,['年金の収入','400万円以下'],'#dcefe0','#1d2226',{s:.01,w:32,h:15}),b=plate(18,-14,['ほかの所得','20万円以下'],'#dcefe0','#1d2226',{s:.01,w:32,h:15});a.full=b.full=1;await pop(a);await pop(b);say('n','両方に当てはまれば、確定申告は不要');await wait(2500);wipe();const d=[['年金の収入','400万円超'],['ほかの所得','20万円超'],['外国の年金','など']];say('n','残額があり、どれかに当てはまれば義務がある');for(let i=0;i<3;i++){const p=plate(-29+i*29,-12,d[i],'#f6e2bd','#1d2226',{s:.01,w:27,h:15});p.full=1;await pop(p);await wait(700)}}},
+{s:6,k:'退職所得がある方',c:'義務：退職所得がある方',x:'外国企業からの退職金など、源泉徴収されない退職所得がある方。正規に計算した税額が、源泉徴収された額より多くなる方も含む。支払者に「退職所得の受給に関する申告書」を出していれば、一般に源泉徴収で済むので不要。ただし、ほかの理由で確定申告をするときは、退職所得も含める。',o:{cam:'mini'},f:async()=>{const a=plate(-19,-12,['退職金','源泉徴収で済み'],'#dcefe0','#1d2226',{s:.01,w:33,h:16}),b=plate(19,-12,['退職金','源泉徴収なし'],'#f6e2bd','#1d2226',{s:.01,w:33,h:16});a.full=b.full=1;await pop(a);tag([-19,2,8],'一般に不要','ok');await wait(1300);await pop(b);tag([19,2,8],'義務がある','warn');say('n','源泉徴収されていない退職金がないか')}},
+{s:6,k:'事業・不動産・譲渡などの所得がある方',c:'義務：事業・不動産など',x:'給与や年金だけの方以外は、計算して所得税が残れば義務がある。「20万円以下なら不要」は給与や年金がある方の扱いなので、事業（農業）や不動産の所得だけの方には使えない。',o:{j:1,cam:'mini'},f:async()=>{const a=plate(-29,-16,['事業','（農業など）'],'#dfe8f2','#1d2226',{s:.01,w:27,h:15}),b=plate(0,-16,['不動産'],'#dfe8f2','#1d2226',{s:.01,w:27,h:15}),d=plate(29,-16,['譲渡など'],'#dfe8f2','#1d2226',{s:.01,w:27,h:15});for(const p of[a,b,d]){p.full=1;await pop(p)}say('n','計算して、所得税が残れば義務がある');await wait(2000);const t=plate(0,8,['20万円以下なら不要？'],'#f3d2cf','#1d2226',{s:.01,w:46,h:11});t.full=1;await pop(t);await pop(mark(0,31,8,8,.6));say('n','20万円の扱いは、給与や年金がある方のもの')}},
+{s:6,k:'特例を受ける方など',c:'義務：特例を受ける方など',x:'上のどれにも当てはまらなくても、次の方は確定申告が必要。',l:['上場株式等の譲渡損失と配当所得等の損益通算や繰越控除、先物取引の損失の繰越控除の特例を受ける','譲渡所得の特別控除など、確定申告が条件の特例を受ける','令和8年中の所得の合計（申告しないことを選べる所得も含む）が3.3億円を超え、高い所得への追加の課税（租税特別措置法41条の19）の対象になる'],o:{cam:'mini'},f:async()=>{const d=[['株式・先物の','損失の特例'],['譲渡の','特別控除'],['所得','3.3億円超']];say('n','次に当てはまる方も、確定申告が必要');for(let i=0;i<3;i++){const p=plate(-29+i*29,-12,d[i],i<2?'#dcefe0':'#f6e2bd','#1d2226',{s:.01,w:27,h:15});p.full=1;await pop(p);await wait(900)}}},
+{s:6,n:1,c:'義務がない方の扱い',x:'確定申告の義務がない方でも、住民税の申告が必要な場合がある（住申）。所得税の還付を受けたい方は、義務がなくても確定申告ができる（確申）。',o:{cam:'mini'},f:async()=>{plate(-20,-24,['住申'],'#dfe8f2','#1d2226',{w:30,h:12});plate(20,-24,['確申'],'#dcefe0','#1d2226',{w:30,h:12});const a=fig(-20,12,C.home,{s:.01}),b=fig(20,12,C.blue,{s:.01});a.full=b.full=1.1;await pop(a,b);tag(a,'所得税の義務なし');tag(b,'還付を受けたい');await wait(1500);await mv(a,{z:3},900);await mv(b,{z:3},900);say('n','義務がなくても、住民税の申告が必要な場合がある')}},
+{s:6,h:'印刷',c:'それ以外は住申で印刷',x:'それ以外は住申で印刷する。',o:{cam:'mini'},f:async()=>{plate(-20,-20,['確申で印刷'],'#e8ebee','#6a727a',{w:34,h:12});plate(20,-20,['住申で印刷'],'#dfe8f2','#1d2226',{w:34,h:12});const g=fig(0,12,C.home,{s:.01});g.full=1.1;await pop(g);const t=tag(g,'どれにも当てはまらない方','',22);await wait(1500);await mv(g,{x:20,z:4},1000);setTag(t,'住申','ok');await wait(1200);look('pc');scr(scrT('印刷',[['確申','確定申告書'],['住申','住民税申告書',undefined,1]],'［印刷］を押す'));tags.forEach(q=>q.e.remove());tags=[]}},
+{s:6,c:'職員が席を立ってプリンタへ',x:'印刷した申告書は、職員が席を立ってプリンタまで取りに行く（例の会場では、プリンタはステージの上にある）。',o:{cam:'desk'},f:async()=>{await talk('s','印刷した申告書を取ってきます。少々お待ちください。');camTo('stage');await goPrinter(52);S.lift=1.25;place(S);camTo('prn',900);const p=pg(-74,97,52+ZP,{},world);add(box(30,.4,21),mt(0xffffff,docT('申告書',['-','-','-','-','-'],'#dfe8f2')),0,0,0,p);await wait(700);await mv(p,{x:-52},1200);tag(p,'印刷された申告書','ok',12);await wait(900);tags.forEach(q=>q.e.remove());tags=[];p.vis=false;const c=G(world);add(box(21,.4,30),mt(0xffffff,docT('申告書',['-','-','-','-','-'],'#dfe8f2')),0,0,0,c);S.carry=c;S.lift=1.1;place(S);camTo('stage',900);await backToSeat();S.carry=null;c.vis=false;look('top');const q=paper(0,6,'申告書',['-','-','-','-','-'],'#dfe8f2');await mv(q,{z:-14},800);await talk('s','お待たせしました。内容をご説明します。')}},
+{s:6,c:'金額が正しく入っているか説明・確認',x:'収入、所得、所得控除等、用意してきた資料の金額が正しく反映されていること、ほかに聞きたいことがないかを説明・確認する。',o:{cam:'paper'},f:async()=>{const a=paper(-19,0,'持参の資料',[['収入','〇〇円'],'',['所得','△△円'],'',['所得控除','□□円']],'#ffe9a0'),b=paper(19,0,'申告書',[['収入','〇〇円'],'',['所得','△△円'],'',['所得控除','□□円']],'#dfe8f2');tag(a,'用意してきた資料','',15);tag(b,'印刷した申告書','',15);await wait(900);const r=['収入','所得','所得控除'];for(let i=0;i<3;i++){say('n',r[i]+'の金額が一致しているか');await pop(mark(1,0,1,-7+i*5.9,.27));await wait(1000)}look('desk');wipe();const q=paper(0,-14,'申告書',['-','-','-','-'],'#dfe8f2');await talk('s','ほかにお聞きになりたいことはありませんか？');await talk('r','大丈夫です。')}},
+/* 8 */
+{s:7,c:'区分を「受付終了」にする',x:'説明・確認がすべて終わったら、システムの区分を受付終了にする。',o:{cam:'pc',sc:scrT('受付システム',[['受付番号','15番'],['区分','受付中']])},f:async()=>{await wait(1700);scr(scrDone);await wait(1700);look('wide');await talk('s','以上で受付は終わりです。お疲れさまでした。');await walk(R,[[SEAT[0],LZ],[1190,LZ],[1190,664],DOOR],420);R.root.vis=false;dirty=true}}
+];
+const STEPS=['番号を呼び出す','呼び出した番号の方か確認する','受付票を受け取り、本人確認をする','申告内容に応じて必要書類を確認する','（必要に応じて）計算コーナーへ差し戻す','申告書を作成する','申告書を印刷し、説明・確認する','システムの区分を受付終了にする'];
+/* ---------- ui ---------- */
+const $=id=>document.getElementById(id);
+const first=STEPS.map((_,i)=>B.findIndex(b=>b.s===i));
+$('chips').innerHTML=STEPS.map((t,i)=>`<button type="button" id="ch${i}" aria-label="手順${i+1} ${t}"><b>${i+1}</b><span>${t}</span></button>`).join('');
+$('panel').innerHTML=STEPS.map((t,i)=>{let n=0;return `<section id="st${i}"><h2><span class="num">${i+1}</span>${t}</h2>`+B.map((b,k)=>b.s!==i?'':(b.h?`<h3>${b.h}</h3>`:'')+`<button type="button" class="pt${b.n?' warn':''}" id="b${k}"><span class="pl" aria-hidden="true"></span><span>${b.k?`<b>${b.k}</b>`:b.n?'<b>注意</b>':''}${b.x}${b.l?b.l.map(q=>`<span class="li">${q}</span>`).join(''):''}</span></button>`).join('')+'</section>'}).join('');
+let cur=0,auto=false;
+async function run(k,quiet){cur=k;const b=B[k];tk++;camTok++;const my=tk;
+ B.forEach((_,j)=>$('b'+j).setAttribute('aria-current',j===k?'true':'false'));STEPS.forEach((_,j)=>{$('ch'+j).setAttribute('aria-current',j===b.s?'step':'false');$('st'+j).hidden=j!==b.s});
+ const ins=B.filter(q=>q.s===b.s);$('badge').textContent=`手順${b.s+1}　${b.c}`;$('cnt').textContent=`${ins.indexOf(b)+1} / ${ins.length}`;$('cap').textContent=b.x;$('prev').disabled=k===0;$('next').textContent=k===B.length-1?'最初へ':'次へ';
+ const c=$('ch'+b.s),row=$('chips');row.scrollLeft=c.offsetLeft-row.offsetLeft-(row.clientWidth-c.clientWidth)/2;
+ const pn=$('panel');if(pn.scrollHeight>pn.clientHeight+4&&getComputedStyle(pn).overflowY==='auto'){const e=$('b'+k);pn.scrollTop=e.offsetTop-pn.offsetTop-90}
+ setup(b.o);try{await b.f();$('v').dataset.done=k;if(auto&&my===tk&&k<B.length-1){await wait(2200);run(k+1)}}catch(e){if(e!==0)console.error(e)}}
+$('prev').onclick=()=>run(Math.max(0,cur-1));$('next').onclick=()=>run(cur===B.length-1?0:cur+1);$('again').onclick=()=>run(cur);
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b)run(first[+b.id.slice(2)])};
+$('panel').onclick=e=>{const b=e.target.closest('.pt');if(b)run(+b.id.slice(1))};
+$('auto').onchange=e=>{auto=e.target.checked;if(auto&&+$('v').dataset.done===cur&&cur<B.length-1)run(cur+1)};
+$('lbl').onchange=e=>{showLb=e.target.checked;dirty=true};
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft'&&cur>0)$('prev').click()});
+const wb=$('w'),fs=$('fs');
+fs.onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await wb.requestFullscreen()}catch(e){fs.textContent='全画面にできません'}};
+document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'全画面を終了':'全画面';dirty=true});
+if(!document.fullscreenEnabled)fs.hidden=true;
+window.claude?.hot?.snapshot(()=>({b:cur}));
+const start=d=>run(Math.min(B.length-1,(d&&d.b)|0));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+
+}
+}
+</script>
+</body>
+</html>
