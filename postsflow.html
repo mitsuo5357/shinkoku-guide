@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>申告書発送の流れ</title>
+<meta name="claude:search" content="申告書の発送作業を、データの受け取りから発送まで9つの工程で見せる3Dページ。緑のカッティングマットの上に机や機械の模型が並び、説明文を選ぶとその作業が動く。A4の束を100枚ごとに裁断して番号が続くように重ねるところや、封筒を引き抜いて通数を確かめるところを詳しく見せる。外部の部品を使わず、HTMLファイル1つで動く。">
+<style>
+:root{--bg:#fff;--ink:#13201a;--sub:#4c5f55;--line:#d2ddd6;--soft:#ecf4ef;--mat:#1d5a46;--yel:#ffd94d;--wa:#b3261e;--wab:#fdeceb;--qa:#855600;--qab:#fff3d3;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1411;--ink:#ecf3ef;--sub:#a5b7ad;--line:#2d3b34;--soft:#19241f;--mat:#26735a;--wa:#ff9d93;--wab:#371c1a;--qa:#f4c767;--qab:#332910;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1411;--ink:#ecf3ef;--sub:#a5b7ad;--line:#2d3b34;--soft:#19241f;--mat:#26735a;--wa:#ff9d93;--wab:#371c1a;--qa:#f4c767;--qab:#332910;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1500px;margin:0 auto;padding:16px 16px 40px}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1{font-size:clamp(26px,6.6vw,40px);line-height:1.1;margin:0;font-weight:800}
+.lead{margin:6px 0 12px;color:var(--sub);font-size:14px}
+/* 工程の帯 */
+#steps{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-bottom:8px}
+#steps button{display:grid;justify-items:center;align-content:center;min-height:56px;padding:4px 2px;border:0;border-radius:8px;background:var(--soft);cursor:pointer;font-size:13px;line-height:1.3;font-weight:700;white-space:nowrap}
+#steps b{font-size:20px;line-height:1.1;font-weight:800}
+#steps [aria-current]{background:var(--mat);color:#fff}#steps [aria-current] b{color:var(--yel)}
+@media(max-width:700px){#steps{grid-template-columns:repeat(5,minmax(0,1fr))}#steps button{min-height:50px}}
+/* 3Dの画面 */
+#w{background:var(--bg);display:flex;flex-direction:column;scroll-margin-top:8px}
+#v{position:relative;height:clamp(350px,60vw,640px);border-radius:12px;overflow:hidden;background:#2b6b56;touch-action:pan-y;flex:1 1 auto;user-select:none;-webkit-user-select:none}
+#c{position:absolute;inset:0;display:block;width:100%;height:100%;cursor:grab}
+#ln,#tags{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#ln path{fill:none;stroke:#fff;stroke-width:1.5}
+.tg{position:absolute;left:0;top:0;font-size:15px;line-height:1.3;font-weight:700;white-space:pre;text-align:center;background:#13201a;color:#fff;padding:3px 9px;border-radius:6px;will-change:transform}
+.tg.up{background:#1f56bd}.tg.lo{background:#b85508}.tg.ok{background:#14693f}.tg.ng{background:#b3261e}.tg.q{background:#ffd94d;color:#13201a}.tg.st{background:#fff;color:#13201a}
+#badge{position:absolute;left:8px;top:8px;max-width:calc(100% - 104px);background:#fff;color:#13201a;border-radius:8px;padding:5px 10px;font-size:14px;line-height:1.35;font-weight:700}
+#tools{position:absolute;right:8px;top:8px;display:grid;gap:6px;justify-items:end}
+#tools button{min-height:40px;padding:6px 12px;border:0;border-radius:8px;background:#fff;color:#13201a;font-size:14px;font-weight:700;cursor:pointer}
+#say{position:absolute;left:8px;right:8px;bottom:8px;border-radius:10px;padding:8px 14px;line-height:1.5;font-weight:700;text-align:center;text-wrap:balance;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;background:#13201a;color:#fff}
+#say.me{background:#fff;color:#13201a;text-align:left}#say.me::before{content:'帳票担当';display:block;font-size:13px;color:#1d5a46}
+#msg{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:#1d5a46;color:#fff;font-weight:700}
+#bar{width:100%;height:28px;margin:4px 0 0;accent-color:var(--mat);cursor:pointer}
+#cap{display:flex;gap:10px;margin:2px 0 0;background:var(--soft);border-radius:10px;padding:9px 12px;font-size:15px}
+#cap b{flex:none;color:var(--sub)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;align-items:center}
+#ctl button{min-height:46px;padding:8px 18px;border-radius:10px;border:2px solid var(--mat);background:transparent;font-weight:700;cursor:pointer}
+#ctl #play{min-width:7.6em}#ctl #next{background:var(--mat);color:#fff;padding-inline:28px}#ctl button:disabled{opacity:.4;cursor:default}
+#ctl label{display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px;cursor:pointer}#ctl input{width:20px;height:20px;accent-color:var(--mat)}
+#w:fullscreen{padding:12px 16px}#w:fullscreen #v{height:auto}
+/* 説明の一覧 */
+#list section{border-top:2px solid var(--line);padding:12px 0 10px}
+#list h2{display:flex;gap:10px;align-items:baseline;margin:0 0 4px;font-size:18px;line-height:1.35}
+#list h2 b{font-size:26px;line-height:1;font-weight:800;min-width:1.05em}
+.it{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:15px;line-height:1.65;text-wrap:pretty}
+.it::before{content:'';width:0;height:0;margin-top:6px;border-left:11px solid var(--mat);border-block:7px solid transparent}
+.it:hover{background:var(--soft)}.it[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--mat)}
+.k{display:inline-block;font-style:normal;font-weight:700;font-size:13px;line-height:1.5;border-radius:4px;padding:0 6px;margin-right:6px}
+.k.warn{background:var(--wab);color:var(--wa)}.k.check{background:var(--qab);color:var(--qa)}
+.li{display:block;padding-left:1em;text-indent:-1em;margin-top:3px;font-size:14px}.li::before{content:'・'}
+.foot{font-size:13px;color:var(--sub);margin:14px 0 0}
+@media(max-width:600px){.tg{font-size:13px;padding:2px 7px}#say{padding:7px 10px;font-size:15px}#ctl button{padding-inline:12px}#ctl #next{margin-left:auto}#ctl label{order:4}}
+@media(min-width:1080px){.cols{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;align-items:start}#v{height:max(430px,calc(100vh - 372px))}#list{max-height:max(560px,calc(100vh - 176px));overflow-y:auto;position:relative}#list section:first-child{border-top:0;padding-top:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>申告書発送の流れ</h1>
+<p class="lead">「次へ」で場面が進みます。説明文を押すと、その作業だけを見られます。画面は指やマウスで回せます。</p>
+<nav id="steps" aria-label="工程"></nav>
+<div class="cols">
+<div id="w">
+<div id="v"><canvas id="c" role="img"></canvas><svg id="ln" aria-hidden="true"><path/></svg><div id="tags" aria-hidden="true"></div><div id="badge"></div><div id="tools"><button id="fs" type="button">全画面</button><button id="rst" type="button" hidden>視点を戻す</button></div><div id="say" hidden></div><div id="msg" hidden></div></div>
+<input id="bar" type="range" min="0" max="1000" value="0" aria-label="場面の再生位置">
+<p id="cap"><b id="cnt"></b><span id="txt"></span></p>
+<div id="ctl"><button id="prev" type="button">前へ</button><button id="play" type="button">一時停止</button><button id="next" type="button">次へ</button><label><input type="checkbox" id="auto">自動で進める</label></div>
+</div>
+<div id="list"></div>
+</div>
+<p class="foot">総数は未定で、6,300人くらいの見込みです。区分の並びと添付書類は、R8年度の打出し番号設定表によります。区分ごとの人数・引き抜きの人数・番号・枚数・機械や書類の形は、説明用の例です。工程の並びは、実際の庁舎の配置とは違います。紙と番号は、見やすいように大きく描き、上の人を青、下の人をオレンジに色分けしています。</p>
+</main>
+<script>
+'use strict';
+{
+/* ==================================================================
+ *  工程と説明文（文を直すときはここ）
+ *    s=工程の番号  c=場面の名前  x=説明文  k=warn（注意）/check（要確認）
+ *    l=説明文の下に並べる細かい項目  f=下の「場面」にある動きの名前
+ * ================================================================== */
+const STEPS=[
+ {n:'1–9',s:'全体',t:'全体の流れ'},
+ {n:'1',s:'データ',t:'データと引き抜きリストをもらう'},
+ {n:'2',s:'PDF',t:'加工してPDFにする'},
+ {n:'3',s:'印刷',t:'印刷してもらう'},
+ {n:'4',s:'切り離し',t:'ミシン目で切り離す'},
+ {n:'5',s:'裁断',t:'100枚ごとに裁断する'},
+ {n:'6',s:'重ねる',t:'連番になるように重ねる'},
+ {n:'7',s:'封入',t:'封筒に封入する'},
+ {n:'8',s:'箱詰め',t:'箱に入れて、引き抜きと確認をする'},
+ {n:'9',s:'発送',t:'発送'}];
+const SC=[
+ {s:0,f:'all',c:'9つの工程',x:'1/8にデータをもらってから発送するまで、9つの工程を順に進める。'},
+ {s:1,f:'data',c:'1/8にデータをもらう',x:'1/8に、元になるデータを帳票担当がアクロ担当からもらう。'},
+ {s:1,f:'plist',c:'1/12に引き抜きリストをもらう',x:'1/12に、引き抜きリストをアクロ担当からもらう。発送しない人や、資料を追加する人の一覧。工程8の引き抜きで使う。'},
+ {s:2,f:'list',c:'差し込み用の一覧に加工する',x:'もらったデータを、差し込み印刷用の一覧に加工する。打出し番号設定表の上から順に並べて、その順に番号を付ける。',
+  l:['区分の順：5 → 2 → 3 → 4 → 1 → 6 → 7','同じ区分の中は地区の順：本庁・庄内・山田 → 西岳 → 志和池 → 山之口 → 高城 → 高崎']},
+ {s:2,f:'nums',c:'連番を2つ付ける',x:'1人に、連番を2つ付ける。総連番は全体の通し番号で、最後まで続く。区分内連番は区分ごとの通し番号で、区分が変わると1に戻る。',
+  l:['例：総連番766の人は、区分2の756番','例：総連番767の人は、区分3の1番']},
+ {s:2,f:'two',c:'1枚に2人分を載せる',x:'A4の1枚に、上と下の2人分の宛名台紙を載せる。総連番で、1枚目は上が1・下が101、2枚目は上が2・下が102、100枚目は上が100・下が200。裁断したあと、束を重ねるだけで総連番の順に戻すための並べ方。'},
+ {s:2,f:'pdf',c:'差し込み印刷でPDFにする',x:'Wordの差し込み印刷で、PDFにする。住所や氏名と一緒に、総連番と区分内連番も差し込む。'},
+ {s:3,f:'hand',c:'前田さんに渡す',x:'PDFデータを情報政策課の前田さんに渡して、印刷してもらう。'},
+ {s:3,f:'print',c:'ストックフォームに印刷',x:'ストックフォーム（ミシン目でつながった連続用紙）に印刷される。'},
+ {s:3,f:'zure',k:'warn',c:'文字の位置を確かめる',x:'最初の数枚で、文字の位置がずれていないか確かめる。用紙に合わせて縮小されると、ずれてしまう。'},
+ {s:3,f:'recv',c:'切り離す前のまま受け取る',x:'印刷が終わったら、帳票担当が前田さんから受け取る。この時点では切り離す前で、ミシン目でつながったまま。'},
+ {s:4,f:'burst',c:'専用の装置で切り離す',x:'帳票担当が専用の装置に通して、ミシン目に沿って切り離す。'},
+ {s:4,f:'a4',c:'A4で重なった状態になる',x:'切り離すと、A4で重なった状態になる。1枚に、上の人と下の人の2人分の宛名台紙が載っている。いちばん上が1枚目（総連番の1と101）になっているか確かめる。逆の順番だと、このあとの重ね方も逆になる。'},
+ {s:5,f:'sets',c:'100枚ずつに分ける',x:'A4を100枚ずつに分ける。これが1セット（200人分）。上の総連番が100から201に飛ぶところが、セットの切れ目。総数が6,300人くらいなら、A4で3,150枚、32セットほどになる。'},
+ {s:5,f:'cut',c:'裁断機で2回切る',x:'6階の裁断機で切る。1セットにつき2回。1回目は上の人と下の人の間、2回目は下の余り。'},
+ {s:5,f:'parts',c:'2つの束に分かれる',x:'切り終わると、上の束（1〜100）と下の束（101〜200）に分かれる。'},
+ {s:6,f:'stack',c:'上の束を、下の束の上に',x:'上の束を、下の束の上に重ねる。これで総連番が1〜200の順に並ぶ。'},
+ {s:6,f:'wrong',k:'warn',c:'逆に重ねない',x:'逆に重ねると、101〜200のあとに1〜100が来てしまう。小さい番号が、いつも上。'},
+ {s:6,f:'join',c:'セットどうしも重ねる',x:'セットどうしも、小さい番号が上になるように重ねる。1〜200の下に201〜400、その下に401〜600。'},
+ {s:6,f:'last',c:'最後のセット',x:'最後のセットは100枚にならないが、重ね方は同じ。例：総数が6,299人なら最後は50枚で、上の束が6201〜6250、下の束が6251〜6299。人数が奇数のときは、最後の1枚の下が空欄になる。'},
+ {s:6,f:'check',c:'つなぎ目を確かめる',x:'重ね終わったら、つなぎ目の総連番が続いているか確かめる。100の次が101、200の次が201。区分内連番は区分の変わり目で1に戻るので、ここでは使わない。'},
+ {s:7,f:'setin',c:'添付書類は先に入れてある',x:'封筒には、区分ごとの添付書類が先に入れてある。どの区分にも入っているのは、申告のお知らせ・日程表・医療費控除について。そのほかは、区分によって変わる。',
+  l:['区分5（農業・営業・不動産のすべて）：農業経費記入用紙、事業所得明細書×1、小型特殊の標識番号チラシ','区分2（営業か不動産のどちらか1つ）：事業所得明細書×2','区分3（農業と、営業か不動産）：農業経費記入用紙、事業所得明細書×1、小型特殊の標識番号チラシ','区分4（営業と不動産）：事業所得明細書×2','区分1（農業のみ）：農業経費記入用紙、小型特殊の標識番号チラシ','区分6（どれも無い）：郵便申告について、添付書類台紙、申告書、返信用封筒']},
+ {s:7,f:'env',c:'総連番の順に宛名台紙を入れる',x:'裁断した宛名台紙を、総連番の順に1枚ずつ封筒に入れる。区分内連番が1に戻ったら、そこから次の区分。封筒も、次の区分のものに切りかえる。'},
+ {s:7,f:'glue',c:'水をつけて封をする',x:'宛名台紙を入れたら、封をする。封筒の折り返しは山形で、水をつけるとくっつく糊が付いている。水をつけて、折って閉じる。'},
+ {s:8,f:'box',c:'区分ごとに郵便箱へ',x:'封をした封筒を、区分ごとに郵便箱に入れる。1箱は400通くらいが目安。総数が6,300通くらいなら、全部で16〜22箱の見込み。'},
+ {s:8,f:'split',c:'400通で区切る',x:'ひとつの区分が400通を超えたら、次の箱に分ける。例：756通なら、1箱目に400通、2箱目に356通。'},
+ {s:8,f:'label',c:'箱に貼り紙をする',x:'箱には貼り紙をする。区分いくつの何箱目かと、入っている総連番と区分内連番が、いくつ〜いくつかを書く。',
+  l:['例：区分2の1箱目、総連番11〜410、区分内連番1〜400','例：区分2の2箱目、総連番411〜766、区分内連番401〜756']},
+ {s:8,f:'pull',c:'引き抜いて、棒を差し込む',x:'引き抜きリストの人の封筒を、束から引き抜く。抜いた場所には、段ボール製の細長い「引き抜き棒」を、1通につき1本差し込んで、抜いたことがわかるようにする。続きの番号を2通抜いたら、そこに2本差し込む。まだ封入していなければ、宛名台紙の束から同じように引き抜く。'},
+ {s:8,f:'sort',c:'引き抜いた封筒を別に集計する',x:'引き抜いた封筒は、リストのとおりに、発送しないものと、資料を追加するものに分ける。箱には戻さず、引き抜き棒を残したまま、別に集計する。'},
+ {s:8,f:'dcheck',c:'通数と棒の数をダブルチェック',x:'貼り紙をもとに、箱の中をダブルチェックする。封筒の通数と引き抜き棒の数を足すと、「終わりの番号 − はじめの番号 ＋ 1」と同じになる。総連番と区分内連番の、どちらで計算してもよい。棒の数は、別に集計した引き抜き分とも合うか確かめる。',
+  l:['例（2箱目）：封筒353通 ＋ 棒3本 ＝ 356','例（2箱目の総連番）：766 − 411 ＋ 1 ＝ 356','例（2箱目の区分内連番）：756 − 401 ＋ 1 ＝ 356']},
+ {s:8,f:'around',c:'棒の前後の番号を確かめる',x:'引き抜き棒の前後で、連番が正しく続いているか確かめる。抜けている番号の数と、棒の本数が同じならよい。',
+  l:['520、棒、522：抜けているのは521の1つで、棒も1本。合っている','520、棒、棒、523：抜けているのは521と522の2つで、棒も2本。合っている','520、棒、523：2つ抜けているのに、棒は1本。合っていない']},
+ {s:8,f:'nobo',k:'warn',c:'郵送の前に、棒を抜く',x:'数が合ったら、郵送の前に、引き抜き棒を全部抜く。抜いた棒の本数が、差し込んだ本数とそろっているか数えると、抜き忘れに気づける。'},
+ {s:9,f:'ship',c:'発送',x:'ダブルチェックが終わって、引き抜き棒も抜いた箱を発送する。'}];
+const KIND={warn:'注意',check:'要確認'};
+
+/* ---------- 文字の部分（3Dが使えない端末でも、ここまでは必ず出る） ---------- */
+const $=i=>document.getElementById(i);
+const nth=i=>SC.slice(0,i+1).filter(q=>q.s===SC[i].s).length;
+const hashOf=i=>SC[i].s?`step${SC[i].s}-${nth(i)}`:'all';
+$('steps').innerHTML=STEPS.map((q,i)=>`<button type="button" id="st${i}" aria-label="${i?'工程'+i+' ':''}${q.t}" title="${q.t}"><b>${q.n}</b><span>${q.s}</span></button>`).join('');
+$('list').innerHTML=STEPS.map((q,i)=>`<section><h2>${i?`<b>${q.n}</b>`:''}<span>${q.t}</span></h2>`+SC.map((b,k)=>b.s!==i?'':`<button type="button" class="it" id="it${k}"><span>${b.k?`<em class="k ${b.k}">${KIND[b.k]}</em>`:''}${b.x}${(b.l||[]).map(q=>`<span class="li">${q}</span>`).join('')}</span></button>`).join('')+'</section>').join('');
+let cur=0,V3=null;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function go(i){
+ cur=(i+SC.length)%SC.length;const b=SC[cur],n=SC.filter(q=>q.s===b.s).length;
+ STEPS.forEach((_,j)=>j===b.s?$('st'+j).setAttribute('aria-current','step'):$('st'+j).removeAttribute('aria-current'));
+ SC.forEach((_,j)=>$('it'+j).setAttribute('aria-current',j===cur));
+ $('badge').textContent=(b.s?STEPS[b.s].n+'　':'')+b.c;$('cnt').textContent=`${nth(cur)}/${n}`;$('txt').textContent=(b.k?`【${KIND[b.k]}】`:'')+b.x;
+ $('c').setAttribute('aria-label',b.x);$('prev').disabled=cur===0;$('next').textContent=cur===SC.length-1?'最初へ':'次へ';
+ const l=$('list'),e=$('it'+cur);if(getComputedStyle(l).overflowY==='auto'){const h=e.closest('section');l.scrollTop=Math.min(h.offsetTop-8,Math.max(0,e.offsetTop+e.offsetHeight-l.clientHeight+20)>h.offsetTop?e.offsetTop-60:h.offsetTop-8)}
+ try{history.replaceState(null,'','#'+hashOf(cur))}catch(_){}
+ if(V3)V3.scene(cur)}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(b)go(SC.findIndex(q=>q.s===+b.id.slice(2)))};
+$('list').onclick=e=>{const b=e.target.closest('.it');if(!b)return;go(+b.id.slice(2));if(innerWidth<1080)$('w').scrollIntoView({block:'start',behavior:still?'auto':'smooth'})};
+$('prev').onclick=()=>go(Math.max(0,cur-1));$('next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.target.closest('input')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft'&&cur>0)go(cur-1)});
+const wb=$('w'),fs=$('fs');
+fs.onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await wb.requestFullscreen()}catch(_){fs.textContent='全画面にできません'}};
+document.addEventListener('fullscreenchange',()=>{fs.textContent=document.fullscreenElement?'全画面を終了':'全画面'});
+if(!document.fullscreenEnabled)fs.hidden=true;
+
+/* ==================================================================
+ *  3Dの土台（ライブラリは使っていない。WebGL2だけで描く）
+ * ================================================================== */
+function make3D(){
+const cv=$('c'),gl=cv.getContext('webgl2',{antialias:true,alpha:false});
+if(!gl)return null;
+const {sin,cos,tan,PI,abs,min,max,hypot,atan2,round}=Math;
+
+/* ---------- 行列 ---------- */
+const I=()=>{const m=new Float32Array(16);m[0]=m[5]=m[10]=m[15]=1;return m};
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<16;c+=4)for(let r=0;r<4;r++)o[c+r]=a[r]*b[c]+a[4+r]*b[c+1]+a[8+r]*b[c+2]+a[12+r]*b[c+3];return o};
+const trs=p=>{const a=cos(p.ry),b=sin(p.ry),c=cos(p.rx),d=sin(p.rx),e=cos(p.rz),f=sin(p.rz),X=p.s*p.sx,Y=p.s*p.sy,Z=p.s*p.sz;
+ return new Float32Array([(a*e+b*d*f)*X,c*f*X,(a*d*f-b*e)*X,0,(b*d*e-a*f)*Y,c*e*Y,(b*f+a*d*e)*Y,0,b*c*Z,-d*Z,a*c*Z,0,p.x,p.y,p.z,1])};
+const nrm=v=>{const l=hypot(...v)||1;return v.map(q=>q/l)},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const look=(e,c,u)=>{const z=nrm([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=nrm(crs(u,z)),y=crs(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
+const persp=(f,a,n,r,s)=>{const m=new Float32Array(16);m[0]=f/a;m[5]=f;m[9]=-s;m[10]=(r+n)/(n-r);m[11]=-1;m[14]=2*r*n/(n-r);return m};
+const ortho=(R,n,f)=>{const m=I();m[0]=m[5]=1/R;m[10]=-2/(f-n);m[14]=-(f+n)/(f-n);return m};
+const nmat=m=>{const a=m[0],b=m[1],c=m[2],d=m[4],e=m[5],f=m[6],g=m[8],h=m[9],i=m[10];return new Float32Array([e*i-f*h,f*g-d*i,d*h-e*g,c*h-b*i,a*i-c*g,b*g-a*h,b*f-c*e,c*d-a*f,a*e-b*d])};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+
+/* ---------- シェーダー ---------- */
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
+ gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name;u[a]=gl.getUniformLocation(p,a)}return{p,u}};
+const ATT='layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec2 t;uniform mat4 uM,uS;uniform vec4 uU;out vec2 vT;';
+const P1=prog(ATT+`uniform mat4 uV;uniform mat3 uN;uniform float uO;out vec3 vN,vC,vW,vS;
+void main(){vec4 w=uM*vec4(p,1.);vW=w.xyz;vN=normalize(uN*n);vC=c;vT=t*uU.zw+uU.xy;vS=(uS*vec4(w.xyz+vN*uO,1.)).xyz*.5+.5;gl_Position=uV*w;}`,
+`in vec3 vN,vC,vW,vS;in vec2 vT;uniform vec3 uC,uL,uE,uB;uniform sampler2D uT;uniform sampler2DShadow uD;uniform vec4 uK,uF;out vec4 o;
+float sh(){if(vS.x<0.||vS.x>1.||vS.y<0.||vS.y>1.||vS.z>1.)return 1.;if(uK.w<=0.)return texture(uD,vec3(vS.xy,vS.z-.0008));float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(uD,vec3(vS.xy+vec2(i,j)*uK.w,vS.z-.0004));return s/9.;}
+void main(){vec3 a=vC*uC;float al=uK.z;if(uK.x>.5){vec4 x=texture(uT,vT);if(x.a<.04)discard;a*=x.rgb;al*=x.a;}
+ vec3 c=pow(a,vec3(2.2));
+ if(uK.y>.5){vec3 N=normalize(vN),V=normalize(uE-vW);if(dot(N,V)<0.)N=-N;float d=max(dot(N,uL),0.),s=d>0.?sh():0.;
+  float g=mix(mix(.6,1.,smoothstep(0.,5.,vW.y)),1.,max(N.y,0.));
+  vec3 am=mix(vec3(.27,.33,.30),vec3(.44,.49,.52),N.y*.5+.5)*g;
+  c=c*(am+vec3(.74,.70,.62)*d*s)+pow(max(dot(N,normalize(uL+V)),0.),36.)*.08*s;}
+ c=mix(c,uB,.86*smoothstep(uF.z,uF.w,distance(vW.xz,uF.xy)));o=vec4(pow(c,vec3(1./2.2)),al);}`);
+const P2=prog(ATT+'void main(){vT=t*uU.zw+uU.xy;gl_Position=uS*uM*vec4(p,1.);}','in vec2 vT;uniform sampler2D uT;uniform float uX;void main(){if(uX>.5&&texture(uT,vT).a<.5)discard;}');
+
+/* ---------- 影の下地（遅い端末では、あとで小さく作り直す） ---------- */
+let SM=0,dep=null;const fbo=gl.createFramebuffer();
+function shadowMap(n){if(dep)gl.deleteTexture(dep);SM=n;dep=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,dep);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);
+ for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,dep,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+shadowMap(2048);
+
+/* ---------- 形をつくる道具 ---------- */
+class B{
+ constructor(){this.v=[];this.i=[];this.m=null}
+ tf(p,f){const o=this.m,n=trs({x:0,y:0,z:0,rx:0,ry:0,rz:0,s:1,sx:1,sy:1,sz:1,...p});this.m=o?mul(o,n):n;f(this);this.m=o;return this}
+ at(x,y,z,a,b,d,c,u=0,v=0){const m=this.m;if(m){const X=m[0]*x+m[4]*y+m[8]*z+m[12],Y=m[1]*x+m[5]*y+m[9]*z+m[13],Z=m[2]*x+m[6]*y+m[10]*z+m[14],A=m[0]*a+m[4]*b+m[8]*d,D=m[1]*a+m[5]*b+m[9]*d,F=m[2]*a+m[6]*b+m[10]*d;x=X;y=Y;z=Z;a=A;b=D;d=F}
+  this.v.push(x,y,z,a,b,d,c[0],c[1],c[2],u,v);return this.v.length/11-1}
+ quad(a,b,c,d){this.i.push(a,b,c,a,c,d);return this}
+ /* 角の丸い箱（yは底の高さ） */
+ box(x,y,z,w,h,d,col,r=.15){const c=rgb(col),H=[w/2,h/2,d/2],O=[x,y+h/2,z],A=[];r=min(r,...H)*.999;
+  if(r>0){for(let k=0;k<3;k++)A.push([-1,-tan((1-k/2)*PI/4)]);for(let k=0;k<3;k++)A.push([1,tan(k/2*PI/4)])}else A.push([-1,0],[1,0]);
+  const L=A.length;
+  for(let a=0;a<3;a++)for(const g of[-1,1]){const u=(a+1)%3,v=(a+2)%3,b=this.v.length/11;
+   for(const[sv,tv]of A)for(const[su,tu]of A){const n=[0,0,0],s=[0,0,0];n[a]=g;n[u]=tu;n[v]=tv;s[a]=g;s[u]=su;s[v]=sv;const l=hypot(...n);
+    this.at(O[0]+s[0]*(H[0]-r)+r*n[0]/l,O[1]+s[1]*(H[1]-r)+r*n[1]/l,O[2]+s[2]*(H[2]-r)+r*n[2]/l,n[0]/l,n[1]/l,n[2]/l,c)}
+   for(let j=0;j<L-1;j++)for(let i=0;i<L-1;i++)this.quad(b+j*L+i,b+j*L+i+1,b+j*L+L+i+1,b+j*L+L+i)}
+  return this}
+ /* 断面 [[半径,高さ],…] を回した形 */
+ lathe(x,y,z,P,col,seg=20){const c=rgb(col),S=[],av=(p,q)=>{if(!q||p[0]*q[0]+p[1]*q[1]<.55)return p;const l=hypot(p[0]+q[0],p[1]+q[1]);return[(p[0]+q[0])/l,(p[1]+q[1])/l]};
+  for(let k=0;k<P.length-1;k++){const a=P[k+1][0]-P[k][0],b=P[k+1][1]-P[k][1],l=hypot(a,b)||1;S.push([b/l,-a/l])}
+  S.forEach((s,k)=>{const n=av(s,S[k-1]),m=av(s,S[k+1]),b=this.v.length/11;
+   for(let i=0;i<=seg;i++){const t=i/seg*2*PI,C=cos(t),D=sin(t);this.at(x+P[k][0]*C,y+P[k][1],z+P[k][0]*D,n[0]*C,n[1],n[0]*D,c);this.at(x+P[k+1][0]*C,y+P[k+1][1],z+P[k+1][0]*D,m[0]*C,m[1],m[0]*D,c)}
+   for(let i=0;i<seg;i++)this.quad(b+i*2,b+i*2+1,b+i*2+3,b+i*2+2)});return this}
+ cyl(x,y,z,r,h,col,b=.1,seg=20){b=min(b,r*.6,h*.4);return this.lathe(x,y,z,[[0,0],[r-b,0],[r,b],[r,h-b],[r-b,h],[0,h]],col,seg)}
+ ball(x,y,z,r,col,a=0,e=PI,seg=20){const P=[];for(let k=0;k<=10;k++){const t=e-(e-a)*k/10;P.push([r*sin(t),r*cos(t)])}return this.lathe(x,y,z,P,col,seg)}
+ pill(x,y,z,r,h,col,seg=12){const P=[];for(let k=0;k<=5;k++){const t=PI-k/5*PI/2;P.push([r*sin(t),r+r*cos(t)])}for(let k=0;k<=5;k++){const t=PI/2-k/5*PI/2;P.push([r*sin(t),h-r+r*cos(t)])}return this.lathe(x,y,z,P,col,seg)}
+ ring(R,r,col){const c=rgb(col),b=this.v.length/11;for(let i=0;i<=36;i++)for(let j=0;j<=10;j++){const a=i/36*2*PI,t=j/10*2*PI,x=cos(t)*cos(a),y=cos(t)*sin(a),z=sin(t);this.at((R+r*cos(t))*cos(a),(R+r*cos(t))*sin(a),r*z,x,y,z,c)}
+  for(let i=0;i<36;i++)for(let j=0;j<10;j++){const a=b+i*11+j;this.quad(a,a+11,a+12,a+1)}return this}
+ /* 絵を貼る面。上向きの面は、絵の上が奥になる */
+ top(x,y,z,w,d,col='#ffffff',U=1,V=1){const c=rgb(col),a=this.at(x-w/2,y,z+d/2,0,1,0,c,0,0);this.at(x+w/2,y,z+d/2,0,1,0,c,U,0);this.at(x+w/2,y,z-d/2,0,1,0,c,U,V);this.at(x-w/2,y,z-d/2,0,1,0,c,0,V);return this.quad(a,a+1,a+2,a+3)}
+ front(x,y,z,w,h,col='#ffffff'){const c=rgb(col),a=this.at(x-w/2,y,z,0,0,1,c,0,0);this.at(x+w/2,y,z,0,0,1,c,1,0);this.at(x+w/2,y+h,z,0,0,1,c,1,1);this.at(x-w/2,y+h,z,0,0,1,c,0,1);return this.quad(a,a+1,a+2,a+3)}
+ /* 紙の束の側面（横線の絵を、高さに合わせてくり返す） */
+ side(w,h,d){const c=[1,1,1],v=h/1.2;for(const[ax,az,bx,bz,nx,nz]of[[-1,1,1,1,0,1],[1,1,1,-1,1,0],[1,-1,-1,-1,0,-1],[-1,-1,-1,1,-1,0]]){const a=this.at(ax*w/2,0,az*d/2,nx,0,nz,c,0,0);this.at(bx*w/2,0,bz*d/2,nx,0,nz,c,1,0);this.at(bx*w/2,h,bz*d/2,nx,0,nz,c,1,v);this.at(ax*w/2,h,az*d/2,nx,0,nz,c,0,v);this.quad(a,a+1,a+2,a+3)}
+  return this.top(0,h,0,w,d)}
+ /* 立てて並べた封筒の列。左はしが x=0 */
+ rows(w,h,d){const c=[1,1,1],v=w/1.2,f=(p,n)=>{const a=this.at(...p[0],...n,c,0,0);this.at(...p[1],...n,c,0,v);this.at(...p[2],...n,c,1,v);this.at(...p[3],...n,c,1,0);return this.quad(a,a+1,a+2,a+3)},z=d/2;
+  f([[0,0,z],[w,0,z],[w,h,z],[0,h,z]],[0,0,1]);f([[0,0,-z],[w,0,-z],[w,h,-z],[0,h,-z]],[0,0,-1]);f([[0,h,z],[w,h,z],[w,h,-z],[0,h,-z]],[0,1,0]);for(const x of[0,w]){const n=[x?1:-1,0,0],a=this.at(x,0,z,...n,c,.5,0);this.at(x,0,-z,...n,c,.5,0);this.at(x,h,-z,...n,c,.5,0);this.at(x,h,z,...n,c,.5,0);this.quad(a,a+1,a+2,a+3)}return this}
+ /* 曲がった連続用紙。Pは横から見た線、lenは1ページの長さ */
+ ribbon(P,w,len){const c=[1,1,1],b=this.v.length/11;let s=0;P.forEach((p,k)=>{const a=P[max(0,k-1)],q=P[min(P.length-1,k+1)],x=q[0]-a[0],y=q[1]-a[1],l=hypot(x,y)||1;if(k)s+=hypot(p[0]-P[k-1][0],p[1]-P[k-1][1]);for(const e of[0,1])this.at(p[0],p[1],(e-.5)*w,-y/l,x/l,0,c,e,s/len)});
+  for(let k=0;k<P.length-1;k++)this.quad(b+k*2,b+k*2+1,b+k*2+3,b+k*2+2);return this}
+ tri(a,b,c,col,n){const k=rgb(col),i=this.at(...a,...n,k);this.at(...b,...n,k);this.at(...c,...n,k);this.i.push(i,i+1,i+2);return this}
+}
+const curve=(P,n=10)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[max(0,i-1)],b=P[i],c=P[i+1],d=P[min(P.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n;o.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t)))}}o.push(P[P.length-1]);return o};
+const GC={},geo=(k,f)=>{if(GC[k])return GC[k];const b=new B();f(b);const a=gl.createVertexArray();gl.bindVertexArray(a);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(b.v),gl.STATIC_DRAW);[[3,0],[3,12],[3,24],[2,36]].forEach(([n,o],l)=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,44,o)});
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(b.i),gl.STATIC_DRAW);gl.bindVertexArray(null);return GC[k]={a,n:b.i.length}};
+
+/* ---------- 部品の親子関係 ---------- */
+class Node{
+ constructor(par,p){this.par=par;this.p0={x:0,y:0,z:0,rx:0,ry:0,rz:0,s:1,sx:1,sy:1,sz:1,v:1,...p};this.p={...this.p0};this.last={};this.kids=[];this.it=[];this.M=I();if(par)par.kids.push(this)}
+ add(g,o){this.it.push({g,c:[1,1,1],tx:null,lit:1,al:1,cast:1,uv:[0,0,1,1],...o});return this}}
+const N=(par,p)=>new Node(par,p);
+
+/* ---------- 絵（文字や書類）をつくる ---------- */
+const AF=gl.getExtension('EXT_texture_filter_anisotropic'),AM=AF?min(8,gl.getParameter(AF.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
+const base={m:{},l:[]};let store=base;
+function tex(key,w,h,draw){if(base.m[key])return base.m[key];if(store.m[key])return store.m[key];
+ const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(AF)gl.texParameterf(gl.TEXTURE_2D,AF.TEXTURE_MAX_ANISOTROPY_EXT,AM);
+ store.l.push(t);return store.m[key]=t}
+const FF='"Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans CJK JP",sans-serif';
+const tx=(g,s,x,y,px,col='#13201a',al='left',mw=1e4)=>{g.fillStyle=col;g.font=`bold ${px}px ${FF}`;g.textAlign=al;g.textBaseline='middle';g.fillText(s,x,y,mw)};
+const fr=(g,c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+const rr=(g,c,x,y,w,h,r)=>{g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()};
+const white=tex('white',2,2,(g,w,h)=>fr(g,'#fff',0,0,w,h));
+const EDGE=tex('edge',16,128,(g,w,h)=>{fr(g,'#fff',0,0,w,h);let s=11;for(let y=1;y<h;y+=5){s=s*16807%2147483647;fr(g,`rgba(40,60,70,${.16+.2*(s%100)/100})`,0,y,w,1.6)}});
+const UP={c:'#1f5ccc',l:'#e4eefd',s:'#b9d0f8',m:'上'},LO={c:'#cf5d06',l:'#ffecd9',s:'#fbcb9d',m:'下'},RE={s:'#f3f4f0'};
+/* 打出し番号設定表（R8年度）の上から順。a=どの区分にも入れる3点のほかに入れるもの */
+const KB=[{n:5,t:'農業・営業・不動産',c:'#7f60cb',a:['農業','事業','標識']},{n:2,t:'営業か不動産',c:'#d0487a',a:['事業','事業']},{n:3,t:'農業と、営業か不動産',c:'#8a7300',a:['農業','事業','標識']},{n:4,t:'営業と不動産',c:'#1f7f86',a:['事業','事業']},{n:1,t:'農業のみ',c:'#2f7d4f',a:['農業','標識']},{n:6,t:'どれも無い',c:'#6b6257',a:['郵便','台紙','申告書','返信']}];
+/* 説明用の人数（設定表の上から順に、[区分,人数]）。KN(総連番) は [区分,区分内連番] を返す */
+const CNT=[[5,10],[2,756],[3,300],[4,40],[1,600],[6,4580],[7,14]],OFF={},KC={7:'#33475a'};CNT.reduce((a,[k,n])=>(OFF[k]=a,a+n),0);KB.forEach(q=>KC[q.n]=q.c);
+const KN=n=>{const k=CNT.find(([k,c])=>n<=OFF[k]+c)||CNT[6];return[k[0],n-OFF[k[0]]]};
+/* 1人分の台紙（上の人=青、下の人=オレンジ）。大きい字が総連番、その下が区分内連番 */
+function dPc(g,x,y,w,n,k){const s=w/448,q=k?LO:UP;
+ if(n==='空欄'){fr(g,'#fff',x,y,w,256*s);tx(g,'空欄',x+w/2,y+132*s,84*s,'#8a968f','center')}
+ else{fr(g,q.l,x,y,w,256*s);for(const[a,b,c]of[[26,24,120],[26,48,190],[26,72,150]])fr(g,'#9aa9a1',x+a*s,y+b*s,c*s,12*s);
+  for(let i=0,p=0;i<26;i++){const t=[2,3,5][(i*7+3)%3];fr(g,'#3b4a43',x+(284+p)*s,y+24*s,t*s,44*s);p+=t+2.4}
+  rr(g,q.c,x+22*s,y+132*s,92*s,92*s,12*s);tx(g,q.m,x+68*s,y+180*s,70*s,'#fff','center');
+  if(n){const z=String(n),[a,b]=KN(n);tx(g,z,x+426*s,y+158*s,(z.length>3?112:126)*s,q.c,'right',300*s);tx(g,`区分${a}の ${b}`,x+426*s,y+229*s,40*s,KC[a],'right',300*s)}}
+ g.strokeStyle='#aebbb4';g.lineWidth=3*s;g.strokeRect(x+1,y+1,w-2,256*s-2)}
+function dRe(g,x,y,w,h){fr(g,'#fbfbf8',x,y,w,h);g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle='#d5dcd7';g.lineWidth=2;for(let i=-h;i<w;i+=18){g.beginPath();g.moveTo(x+i,y+h);g.lineTo(x+i+h,y);g.stroke()}g.restore();tx(g,'余り',x+w/2,y+h/2+2,h*.46,'#8a968f','center')}
+const tPc=(n,k)=>tex(`pc${n}/${k}`,448,256,g=>dPc(g,0,0,448,n,k));
+const tRe=()=>tex('re',448,121,(g,w,h)=>dRe(g,0,0,w,h));
+const tA4=(a,b)=>tex(`a4${a}/${b}`,448,633,g=>{dPc(g,0,0,448,a,0);dPc(g,0,256,448,b,1);dRe(g,0,512,448,121);g.strokeStyle='#13201a';g.lineWidth=3;g.setLineDash([14,10]);for(const y of[256,512]){g.beginPath();g.moveTo(0,y);g.lineTo(448,y);g.stroke()}});
+/* 連続用紙の1ページ（両端の穴と、ページの境のミシン目） */
+const tStock=p=>tex('stock'+p,420,512,(g,w,h)=>{fr(g,'#fdfdfa',0,0,w,h);if(p){dPc(g,34,14,352,0,0);dPc(g,34,215,352,0,1)}
+ g.strokeStyle='#8b9a92';g.lineWidth=2;g.setLineDash([7,6]);for(const x of[30,w-30]){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}
+ g.strokeStyle='#33433b';g.lineWidth=5;g.setLineDash([16,11]);g.beginPath();g.moveTo(0,2);g.lineTo(w,2);g.stroke();
+ g.globalCompositeOperation='destination-out';for(let y=14;y<h;y+=28.44)for(const x of[14,w-14]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}});
+const tText=(s,o={})=>{const{w=512,h=256,bg='#fff',fg='#13201a',px=0,r=0}=o,L=[].concat(s);return tex('t'+JSON.stringify([s,o]),w,h,g=>{if(bg)r?rr(g,bg,0,0,w,h,r):fr(g,bg,0,0,w,h);const z=px||min(h/(L.length*1.3),w/max(...L.map(q=>q.length))*.92);L.forEach((q,i)=>tx(g,q,w/2,h/2+(i-(L.length-1)/2)*z*1.22+z*.04,z,fg,'center',w-20))})};
+/* 画面の絵 */
+const tScr=(t,rows=[],foot='')=>tex('s'+JSON.stringify([t,rows,foot]),640,416,(g,w,h)=>{fr(g,'#f4f8f6',0,0,w,h);fr(g,'#1d5a46',0,0,w,70);tx(g,t,24,37,38,'#fff','left',w-48);
+ rows.forEach((q,i)=>{const y=88+i*62;rr(g,'#fff',18,y,w-36,52,6);if(q==='-'){fr(g,'#c5d1ca',40,y+20,200,12);fr(g,'#c5d1ca',290,y+20,280,12)}else if(Array.isArray(q)){tx(g,q[0],36,y+28,32);tx(g,q[1],w-36,y+28,32,'#13201a','right')}else tx(g,q,w/2,y+28,34,'#13201a','center',w-60)});if(foot)tx(g,foot,w/2,h-40,40,'#1d5a46','center',w-40)});
+
+/* ---------- 色 ---------- */
+const C={mat:'#2b6b56',wood:'#eed7ae',wd:'#cfa973',wh:'#f8f7f2',gr:'#dde3df',md:'#a4b3ab',dk:'#2b393c',na:'#33475a',st:'#c7d1ce',ye:'#ffd94d',re:'#d9372a',pu:'#7f60cb',pk:'#e8698f',kr:'#deb87c',kd:'#bf9450',sk:'#f7d6b8',ha:'#3b2c25',gn:'#17935a',lg:'#8fc7a6'};
+const col=c=>({c:rgb(c)});
+
+/* ---------- 道具と人の模型 ---------- */
+const gTop=(w,d,y)=>geo(`top${w},${d},${y}`,b=>b.top(0,y,0,w,d));
+const gFr=(w,h)=>geo(`fr${w},${h}`,b=>b.front(0,0,0,w,h));
+const gBx=(w,h,d,r=0)=>geo(`bx${w},${h},${d},${r}`,b=>b.box(0,0,0,w,h,d,'#ffffff',r));
+const A4=[6.3,8.9],PD=3.6,RD=1.7;           // A4の幅と奥行き、1人分の奥行き、余りの奥行き（模型の寸法）
+const sheet=(par,p,t)=>N(par,p).add(gBx(6.3,.06,8.9),col(C.wh)).add(gTop(6.3,8.9,.075),{tx:t,cast:0});
+const piece=(par,p,n,k)=>N(par,p).add(gBx(6.3,.06,PD),col(k?LO.l:UP.l)).add(gTop(6.3,PD,.075),{tx:tPc(n,k),cast:0});
+const pile=(par,p,w,d,h,c,t)=>{const n=N(par,p).add(geo(`side${w},${h},${d}`,b=>b.side(w,h,d)),{c:rgb(c),tx:EDGE});if(t)n.add(gTop(w,d,h+.02),{tx:t,cast:0});return n};
+const pPile=(par,p,n,k,h=1.2)=>pile(par,p,6.3,PD,h,k?LO.s:UP.s,tPc(n,k));
+/* A4の束。上・下・余りの3つに分けて持っておき、裁断でそのまま離す */
+function a4Pile(par,p,a,b,h=1.2){const n=N(par,p);n.up=pPile(n,{z:-2.65},a,0,h);n.lo=pPile(n,{z:.95},b,1,h);n.re=pile(n,{z:3.6},6.3,RD,h,RE.s,tRe());n.h=h;return n}
+const fan=(par,p,k,pr)=>N(par,p).add(geo('fan'+k,b=>{for(let i=0;i<k;i++)b.box((i%2?.14:-.14),i*.2,0,8.9,.19,7.3,i%2?'#ffffff':'#e6ebe7',.05)})).add(geo('fant'+k,b=>b.tf({y:k*.2+.02,ry:-PI/2,x:k%2?-.14:.14},q=>q.top(0,0,0,7.3,8.9))),{tx:tStock(pr),cast:0});
+const desk=(par,p,w=13,d=7.5)=>N(par,p).add(geo(`desk${w},${d}`,b=>b.box(0,4.3,0,w,.7,d,C.wood,.2).box(-w/2+.8,0,0,.6,4.4,d-1.2,C.wh,.12).box(w/2-.8,0,0,.6,4.4,d-1.2,C.wh,.12).box(0,1.4,-d/2+1.1,w-1.8,3,.35,C.wh,.1)));
+function monitor(par,p,w,h,t){const n=N(par,p).add(geo(`mon${w},${h}`,b=>b.box(0,1.1,0,w+.7,h+.7,.55,C.dk,.2).box(0,0,-.25,1.3,1.5,.5,C.dk,.1).box(0,0,-.1,w*.42,.28,2.4,C.dk,.12)));n.sc=N(n,{y:1.45,z:.3}).add(gFr(w,h),{tx:t,lit:0,cast:0});return n}
+/* 人（こけし風）。o.n=1で髪型ちがい */
+function doll(par,p,c,o={}){const n=N(par,p).add(geo('dl'+c+(o.n||0),b=>{b.lathe(0,0,0,[[0,0],[1.75,0],[2.15,.3],[2.12,2.3]],C.na).lathe(0,0,0,[[2.12,2.3],[2.05,3.4],[1.72,5.6],[1.35,6.7],[.75,7.25],[0,7.4]],c);
+  b.ball(0,9,0,1.95,C.sk);b.tf({y:9.12,z:-.12,rx:-.32},q=>q.ball(0,0,0,2.1,C.ha,0,PI*.5));if(o.n)b.ball(0,8.6,-.65,2,C.ha,PI*.3,PI*.86);else b.ball(0,8.9,-.35,1.96,C.ha,PI*.25,PI*.66);
+  for(const s of[-1,1])b.ball(s*.66,8.95,1.84,.19,'#2b211c',0,PI,8)}));
+ [n.aL,n.aR]=[-1,1].map(s=>N(n,{x:s*1.78,y:6.25,rz:s*.16}).add(geo('arm'+c,b=>b.pill(0,-3.1,0,.5,3.3,c).ball(0,-3.15,0,.52,C.sk,0,PI,12))));return n}
+/* 封筒の折り返しは山形。内側に、水をつけるとくっつく糊の帯がある（GPは帯の通り道で、[外側,内側] の点が13組） */
+const FLP=[[-3.65,0],[3.65,0],[3.3,-.35],[.6,-2.25],[0,-2.42],[-.6,-2.25],[-3.3,-.35]];
+const flap=(b,c,y)=>{const k=rgb(c),a=FLP.map(([x,z])=>b.at(x,y,z,0,1,0,k));for(let i=2;i<a.length;i++)b.i.push(a[0],a[i-1],a[i]);return b};
+const GP=[];{const P=[[[2.73,-.58],[2.45,-.19]],[[.52,-2.14],[.24,-1.74]],[[-.52,-2.14],[-.24,-1.74]],[[-2.73,-.58],[-2.45,-.19]]];[5,2,5].forEach((n,a)=>{for(let i=0;i<n;i++)GP.push([0,1].map(e=>[0,1].map(j=>P[a][e][j]+(P[a+1][e][j]-P[a][e][j])*i/n)))});GP.push(P[3])}
+const band=(b,i,j,y,c)=>{const k=rgb(c);for(let q=i;q<j;q++)b.quad(...[GP[q][0],GP[q][1],GP[q+1][1],GP[q+1][0]].map(([x,z])=>b.at(x,y,z,0,-1,0,k)));return b};
+/* 封筒（窓が上を向いている） */
+function envl(par,p){const n=N(par,p).add(geo('envb',b=>b.box(0,0,0,7.3,.06,4.3,C.kd,0))).add(geo('envf',b=>{const y=.2,c=C.kr;b.box(-3.35,y,0,.6,.06,4.3,c,0).box(1.95,y,0,3.4,.06,4.3,c,0).box(-1.4,y,-1.8,3.3,.06,.7,c,0).box(-1.4,y,1.05,3.3,.06,2.2,c,0).box(0,.06,2.1,7.3,.16,.1,c,0).box(-3.62,.06,0,.06,.16,4.3,c,0).box(3.62,.06,0,.06,.16,4.3,c,0)}));
+ n.fl=N(n,{y:.1,z:-2.15}).add(geo('envl',b=>flap(b,C.kd,0))).add(geo('envg',b=>band(b,0,12,-.012,'#f6ecd0')),{cast:0});return n}
+const DC={'共通':'#5d6f66','農業':'#2f7d4f','事業':'#7f60cb','標識':'#a87c00','郵便':'#1f7f86','台紙':'#8a5a2b','申告書':'#b3261e','返信':'#33475a','追加':'#14693f'};
+const docs=(par,p,s)=>N(par,p).add(gBx(6,.012,3.4),col(C.wh)).add(gTop(6,3.4,.014),{tx:tex('doc'+s,360,204,(g,w,h)=>{fr(g,'#fff',0,0,w,h);fr(g,DC[s],0,0,w,122);tx(g,s==='共通'?'共通3点':s,w/2,64,s.length>2||s==='共通'?82:96,'#fff','center',w-20);for(const y of[146,174])fr(g,'#c9d4ce',30,y,w-60,12);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(0,0,w,h)}),cast:0});
+/* 添付書類が入った封筒。入れ口から、中身の色が少しずつ見える */
+function envFull(par,p,k){const n=envl(par,p),A=['共通',...KB.find(q=>q.n===k).a];A.forEach((s,j)=>docs(n,{y:.075+j*.011,z:-1.05-(A.length-1-j)*.24},s));return n}
+/* 開くと、つながっているのがわかる連続用紙 */
+const accord=(par,p)=>N(par,p).add(geo('acc',b=>{for(let i=0;i<6;i++){const s=i%2?-4.45:4.45;b.ribbon([[-s,i*.95],[s,i*.95+.95]],7.3,8.9)}}),{tx:tStock(1)});
+/* 閉じた封筒（色の帯つきもある） */
+const envS=(par,p,c)=>N(par,p).add(geo('envs'+(c||''),b=>{b.box(0,0,0,7.3,.3,4.3,C.kr,.08).top(-1.4,.31,-.75,3.3,1.4,'#e4eefd');if(c)b.top(2.35,.312,0,1.7,4.1,c)}));
+/* 番号が見える、閉じた封筒 */
+const envN=(par,p,n)=>N(par,p).add(geo('envn',b=>b.box(0,0,0,7.3,.3,4.3,C.kr,.08))).add(gTop(7.1,4.1,.312),{tx:tex('en'+n,568,328,(g,w,h)=>{const[a,b]=KN(n);fr(g,C.kr,0,0,w,h);rr(g,'#fdfdf8',34,44,500,240,14);fr(g,'#9aa9a1',60,72,120,13);fr(g,'#9aa9a1',60,100,150,13);tx(g,String(n),512,156,150,'#13201a','right');tx(g,`区分${a}の ${b}`,512,254,44,KC[a],'right')}),cast:0});
+/* 段ボールの引き抜き棒。細長い板で、切り口に波が見える */
+const stick=(par,p)=>N(par,p).add(geo('bo',b=>b.box(0,0,0,.36,7.6,1.35,'#a56f38',.03))).add(geo('bof',b=>b.front(0,0,.685,.36,7.6)),{tx:tex('boe',32,512,(g,w,h)=>{fr(g,'#dcb985',0,0,w,h);g.strokeStyle='#7b5227';g.lineWidth=5;g.beginPath();for(let y=0;y<=h;y+=16)g.lineTo(y/16%2?w-5:5,y);g.stroke()}),cast:0});
+/* 引き抜きリスト（立てて見せる紙） */
+const plst=(par,p)=>N(par,p).add(geo('plst',b=>b.box(0,0,-.1,6.6,8.2,.12,'#ffffff',0))).add(geo('plstf',b=>b.front(0,0,.03,6.6,8.2)),{tx:tex('plst',528,656,(g,w,h)=>{fr(g,'#fff',0,0,w,h);fr(g,'#8a5a2b',0,0,w,110);tx(g,'引き抜きリスト',w/2,57,66,'#fff','center',w-30);['発送しない','資料を追加','発送しない','資料を追加','発送しない'].forEach((s,i)=>{const y=162+i*98;tx(g,'〇〇 様',30,y,46);tx(g,s,w-28,y,46,i%2?'#14693f':'#b3261e','right');fr(g,'#d5dcd7',24,y+46,w-48,3)})}),cast:0});
+/* 郵便箱と、その中に立てて並べた封筒、前に貼る紙。封筒は50通で長さ1 */
+const bin=(par,p)=>N(par,p).add(geo('bin',b=>{const c='#6d8089',l='#8c9fa8',w=9.4,d=8.2,h=3.9;b.box(0,0,0,w,.3,d,c,.05);for(const s of[-1,1])b.box(s*(w/2-.15),0,0,.3,h,d,c,.08).box(s*(w/2-.15),h-.35,0,.55,.45,d+.25,l,.12).box(0,0,s*(d/2-.15),w,h,.3,c,.08).box(0,h-.35,s*(d/2-.15),w+.25,.45,.55,l,.12)}));
+const row=(par,p,n)=>N(par,p).add(geo('row'+n,b=>b.rows(n/50,4.3,7.3)),{c:rgb('#ecd09c'),tx:EDGE});
+/* 貼り紙。x〜y は区分内連番で、総連番は人数の表から計算する */
+const lab=(par,p,k,b,x,y)=>N(par,p).add(geo('lab',q=>q.box(0,0,0,8.8,3.2,.05,'#ffffff',0).box(-3.85,2.95,.03,1.3,.5,.05,C.ye,0).box(3.85,2.95,.03,1.3,.5,.05,C.ye,0))).add(geo('labf',q=>q.front(0,0,.04,8.8,3.2)),{tx:tex(`lab${k}/${b}/${x}`,704,256,(g,w,h)=>{fr(g,'#fff',0,0,w,h);fr(g,KC[k],0,0,w,88);tx(g,`区分${k}　${b}箱目`,w/2,47,70,'#fff','center',w-220);
+ [['総連番',OFF[k]+x,OFF[k]+y,'#13201a'],['区分内連番',x,y,KC[k]]].forEach(([s,a,b,c],i)=>{const v=132+i*80;tx(g,s,26,v,42,'#4c5f55');tx(g,`${a}〜${b}`,w-24,v,78,c,'right',420)});fr(g,'#d5dcd7',20,171,w-40,3)}),cast:0});
+/* Sは、引き抜き棒を差し込む場所（箱の中の何通目のところか）。PLは説明用の例で、1箱目に2本、2箱目に3本 */
+const full=(par,p,n,k,b,x,S=[])=>{const q=bin(par,p);row(q,{x:-4.35,y:.3},n);lab(q,{y:.2,z:4.13},k,b,x,x+n-1);S.forEach(s=>stick(q,{x:-4.35+s/50,y:.3}));return q};
+const PL=[[119,309],[110,205,290]];
+const board=(par,p,s,w=8,h=4.6,bg='#fff',fg='#13201a')=>N(par,p).add(geo(`bd${w},${h}`,b=>b.cyl(0,0,0,1.6,.4,C.dk).cyl(0,.3,-.2,.28,6,C.st,.05,10).box(0,5.4,0,w+.5,h+.5,.4,C.dk,.18))).add(geo(`bdf${w},${h}`,b=>b.front(0,5.65,.22,w,h)),{tx:tText(s,{w:round(w*48),h:round(h*48),bg,fg}),cast:0});
+const van=(par,p)=>N(par,p).add(geo('van',b=>{b.box(-1.6,1.3,0,11.4,7.2,6.6,C.re,.9).box(5.2,1.3,0,4.4,4.9,6.4,C.re,.8).box(5,5.1,0,2.7,2.6,5.9,C.dk,.5).box(1,1,0,16.4,.8,6.7,C.dk,.3).box(7.55,2.5,2,.3,.9,1.3,'#fff3c9',.1).box(7.55,2.5,-2,.3,.9,1.3,'#fff3c9',.1).box(4.9,4.2,3.24,2.2,2.3,.1,C.dk,.04);
+  for(const x of[-4.6,4.6])for(const z of[-3.1,3.1])b.tf({x,y:1.5,z,rx:PI/2},q=>q.cyl(0,-.55,0,1.5,1.1,C.dk,.25).cyl(0,-.62,0,.75,1.24,C.st,.1))})).add(geo('vanm',b=>b.front(-2,3.2,3.32,4,4)),{tx:tText('〒',{w:256,h:256,bg:'',fg:'#fff'}),cast:0,bl:1});
+/* ○と✕（いつもこちらを向く） */
+const markG=ok=>geo('mk'+ok,b=>{if(ok)b.tf({z:-.35},q=>q.ring(1.7,.72,'#ffffff')).ring(1.7,.46,C.gn);else for(const a of[PI/4,-PI/4])b.tf({z:-.4,rz:a},q=>q.box(0,-.78,0,5.3,1.56,.5,'#ffffff',.3)).tf({rz:a},q=>q.box(0,-.5,0,4.7,1,.7,C.re,.25))});
+const dots=(par,p,hz)=>N(par,p).add(geo('dots'+(hz||0),b=>{for(const i of[-1,0,1])b.ball(hz?i*1.1:0,hz?.35:i*.52,0,hz?.34:.2,'#ffffff',0,PI,12)}));
+const arrow=(par,p,L,c=C.ye)=>N(par,p).add(geo(`ar${L},${c}`,b=>{b.box(L/2-.7,0,0,L-1.4,.22,.9,c,.06);const y=.24,a=[L-1.6,y,1.25],d=[L-1.6,y,-1.25],e=[L,y,0];b.tri(a,e,d,c,[0,1,0])}),{cast:0});
+
+/* ---------- 世界：机の上のカッティングマット ---------- */
+const W=N(null);
+const TB=N(W,{y:-1.32}).add(geo('table',b=>b.top(0,0,0,1400,1400)),{cast:0}).it[0];
+N(W,{y:-1.3}).add(geo('mat',b=>b.box(0,0,0,188,1.3,168,C.mat,.6)));
+const GRID=tex('grid',512,512,(g,w,h)=>{fr(g,C.mat,0,0,w,h);const L=(p,c,t)=>{fr(g,c,p-t/2,0,t,h);fr(g,c,0,p-t/2,w,t)};for(let i=1;i<10;i++)if(i!==5)L(i*51.2,'rgba(255,255,255,.055)',2);L(256,'rgba(200,235,215,.20)',2.5);L(0,'rgba(210,240,222,.42)',7);L(512,'rgba(210,240,222,.42)',7)});
+N(W).add(geo('matt',b=>b.top(0,.012,0,170,150,'#ffffff',17,15)),{tx:GRID,cast:0});
+N(W).add(geo('ruler',b=>{const c='#a9d3bd';for(let i=0;i<=170;i++){const l=i%10?i%5?.9:1.5:2.2;b.top(i-85,.014,75+l/2+.4,.16,l,c)}for(let i=0;i<=150;i++){const l=i%10?i%5?.9:1.5:2.2;b.top(-85-l/2-.4,.014,75-i,l,.16,c)}}),{cast:0});
+const rul=(n,v)=>tex('rul'+n+v,v?96:2048,v?1808:48,(g,w,h)=>{for(let i=0;i<=n;i++){const q=i/n;v?tx(g,String(i),48,h-24-q*(h-48),26,'#a9d3bd','center'):tx(g,String(i),24+q*(w-48),26,30,'#a9d3bd','center')}});
+N(W).add(geo('rulx',b=>b.top(0,.015,79.6,174,4.1)),{tx:rul(17),cast:0,bl:1}).add(geo('ruly',b=>b.top(-89.6,.015,0,8.1,152.7)),{tx:rul(15,1),cast:0,bl:1});
+/* 道順：左奥から右へ、右から左へ、左から右へ */
+const ROAD=[[-72,-27],[79,-27],[79,19],[-79,19],[-79,65],[74,65]];
+N(W).add(geo('road',b=>{const c=C.ye;ROAD.slice(1).forEach((q,i)=>{const p=ROAD[i];b.top((p[0]+q[0])/2,.03,(p[1]+q[1])/2,abs(q[0]-p[0])+1.1,abs(q[1]-p[1])+1.1,c)});
+  const head=(x,z,a)=>b.tf({x,z,y:.04,ry:a},k=>k.tri([-1.6,0,2],[2.2,0,0],[-1.6,0,-2],c,[0,1,0]));for(const x of[-27,27])head(x,-27,0),head(x,19,PI),head(x,65,0);head(79,-4,-PI/2);head(-79,42,-PI/2);head(76,65,0)}),{cast:0});
+const POS=[[0,0],[-54,-46],[0,-46],[54,-46],[54,0],[0,0],[-54,0],[-54,46],[0,46],[54,46]];
+const ST=POS.map(p=>N(W,{x:p[0],z:p[1]})),DEC=ST.map(s=>N(s)),IDL=ST.map(s=>N(s));
+const DISC=POS.map((p,i)=>i?N(W,{x:p[0],z:p[1]+19}).add(geo('disc',b=>b.cyl(0,0,0,3.1,.35,'#ffffff',.12,32))).add(gTop(5,5,.37),{tx:tText(String(i),{w:128,h:128,bg:'',px:104,fg:'#1d5a46'}),cast:0,bl:1}):null);
+
+/* ① データをもらう */
+desk(DEC[1],{x:-11.5,z:-6});desk(DEC[1],{x:11.5,z:-6});
+const mA=monitor(DEC[1],{x:-11.5,y:5,z:-6.5},8.6,5.6,tScr('アクロ',['-','-','-','-'])),mB=monitor(DEC[1],{x:11.5,y:5,z:-6.5},8.6,5.6,tScr('帳票担当',[],''));
+const cal=N(DEC[1],{y:1.2,z:-12}).add(geo('cal',b=>b.box(0,-1.2,-.4,8.6,1,3,C.dk,.2).box(0,-.4,-.35,8.4,10,.5,C.wood,.2)));
+const tCal=(d,y)=>tex('cal'+d,384,384,(g,w,h)=>{fr(g,'#fff',0,0,w,h);fr(g,C.re,0,0,w,84);tx(g,'2027年',w/2,45,46,'#fff','center');tx(g,d,w/2,214,170,'#13201a','center');tx(g,y,w/2,342,50,'#4c5f55','center')});
+cal.f=N(cal,{y:.8,z:-.06}).add(gFr(7.4,7.4),{tx:tCal('1/8','金曜日'),cast:0});
+cal.pg=N(cal,{y:8.2,z:0}).add(geo('calp',b=>b.front(0,-7.4,0,7.4,7.4)),{tx:tCal('1/7','木曜日')});
+/* ② 加工してPDFにする */
+desk(DEC[2],{z:-10},21,8);const mC=monitor(DEC[2],{y:5,z:-10.5},15,9.4,tScr('差し込み用の一覧',['-','-','-','-']));
+/* ③ 印刷 */
+desk(DEC[3],{x:-17,z:-13});const mD=monitor(DEC[3],{x:-17,y:5,z:-13.5},8.6,5.6,tScr('情報政策課',['-','-','-']));
+const PR=N(DEC[3],{x:4,z:-3}).add(geo('prn',b=>{b.box(0,0,0,14,.9,10.4,C.dk,.2).box(0,.7,0,13.8,10.4,10.2,C.wh,.7).box(0,11,0,11.6,.6,7.6,C.gr,.25).box(-2,5.4,5.05,7,3.6,.3,C.dk,.2).box(4.7,5.9,5.05,2.8,2.6,.36,C.na,.2).box(0,2,5.05,11.6,2.4,.2,C.gr,.1);for(const s of[-1,1])b.box(s*6.95,6.2,0,.35,1.1,8.2,C.dk,.1).box(s*7.7,5.8,0,1.5,.3,8,C.md,.1);b.box(4.4,7.4,5.26,1,.5,.1,C.lg,.04).box(5.4,7.4,5.26,.6,.5,.1,C.ye,.04)}));
+const RI=curve([[-16.6,2.72],[-12.6,3],[-9.6,5.2],[-7.1,6.8]]),RO=curve([[7.1,6.8],[9.3,6.4],[11.4,4.4],[13.4,2.3],[17.4,1.86]]);
+const rib=(par,k,P,pr,y)=>N(par,{y:y||0}).add(geo('rib'+k,b=>b.ribbon(P,7.3,8.9)),{tx:tStock(pr)});
+const RILEN=k=>{let s=0;k.forEach((p,i)=>{if(i)s+=hypot(p[0]-k[i-1][0],p[1]-k[i-1][1])});return s};
+/* ④ 切り離し */
+const BU=N(DEC[4],{z:-4}).add(geo('bur',b=>{b.box(0,0,0,11.4,4.3,9.8,C.gr,.5).box(0,.6,4.9,9.4,2.6,.2,C.md,.1);for(const s of[-1,1])b.box(0,4,s*4.55,11.2,2.6,.7,C.na,.25);b.box(0,6,0,8.6,1.7,9.8,C.na,.5).box(0,7.6,0,6.4,.25,7.6,C.ye,.1);for(const x of[-4.9,4.9])for(const y of[4.35,5.65])b.tf({x,y,z:4.1,rx:-PI/2},q=>q.cyl(0,0,0,.52,8.2,C.dk,.08,14));b.box(13.6,0,0,10.2,1,8.4,C.md,.3).box(18.5,.8,0,.5,2.6,7.8,C.md,.15)}));
+const RB=curve([[-18.4,1.92],[-13.4,2.2],[-9.6,4.2],[-4.8,5]]);
+/* ⑤ 裁断機 */
+const CU=N(DEC[5],{z:-5}).add(geo('cut',b=>{b.box(0,0,0,14.4,2.7,15,C.gr,.5).box(0,2.6,0,17,.8,17,C.st,.25);for(const s of[-1,1])b.box(s*7.2,3.3,0,1.7,8.8,2.8,C.na,.35).box(s*5.4,2.7,8.6,1.7,.5,.4,C.gn,.12);b.box(0,10.4,0,16.1,2.5,3.2,C.na,.45)})).add(geo('cutl',b=>b.front(0,10.8,1.63,9,1.7)),{tx:tText('裁断機',{w:432,h:82,bg:'',fg:'#ffffff'}),cast:0,bl:1});
+CU.cl=N(CU,{y:8.7,z:-1.1}).add(geo('clamp',b=>b.box(0,0,0,12.4,.8,1.5,C.md,.2)));
+CU.bl=N(CU,{y:7.2,z:.08}).add(geo('blade',b=>b.box(0,0,0,12.4,3.3,.2,'#f3f7f7',.05).box(0,2.4,0,12.5,.9,.45,C.ye,.1)));
+board(DEC[5],{x:-16,z:-11},['6階'],7,4.2,C.ye);
+/* ⑥ 重ねる場所の目印 */
+const slot=(p,s,c,par=DEC[6])=>N(par,p).add(gTop(9,6.6,.02),{tx:tex('slot'+s,540,396,(g,w,h)=>{g.strokeStyle=c;g.lineWidth=9;g.setLineDash([30,20]);g.strokeRect(14,14,w-28,h-28);tx(g,s,w/2,h-46,44,c,'center')}),cast:0,bl:1});
+slot({x:-7,z:1.1},'上の束','#a9c6ff');slot({x:7,z:1.1},'下の束','#ffc48f');
+
+/* ---------- 全体を見るときだけ置いてあるもの ---------- */
+doll(IDL[1],{x:-21,z:-3,ry:.6},C.pk,{n:1});doll(IDL[1],{x:21,z:-3,ry:-.6},C.ye);
+doll(IDL[2],{x:14.5,z:-6,ry:-.6},C.ye);[[1,101],[2,102],[3,103]].forEach((q,i)=>sheet(IDL[2],{x:-8+i*8,z:5},tA4(...q)));
+doll(IDL[3],{x:-8,z:-12,ry:.5},C.pu);
+const gPrint=(par,v)=>{const g=N(par,{x:4,z:-3});g.a=fan(g,{x:-14.9},13,0);g.b=fan(g,{x:15.6},9,1);g.i=rib(g,'i',RI,0);g.o=rib(g,'o',RO,1);return g};gPrint(IDL[3]);
+const gBurst=par=>{const g=N(par,{z:-4});g.a=fan(g,{x:-15.8},9,1);g.i=rib(g,'b',RB,1);return g};gBurst(IDL[4]);a4Pile(IDL[4],{x:13.4,y:1,z:-4,ry:-PI/2},1,101);
+a4Pile(IDL[5],{y:3.4,z:-4,x:0},1,101);
+{const g=N(IDL[6]);pPile(g,{x:7,z:-1},101,1);pPile(g,{x:7,y:1.2,z:-1},1,0);doll(g,{x:-3,z:-7,ry:.4},C.ye)}
+{const g=IDL[7];for(let i=0;i<5;i++)envS(g,{x:-12,y:i*.31,z:-3});const e=envl(g,{x:0,z:3});piece(e,{y:.08,z:-3.2},1,0);for(let i=0;i<3;i++)envS(g,{x:12,y:i*.31,z:3});doll(g,{x:2,z:-9},C.ye)}
+{const g=IDL[8];full(g,{x:-11.5,z:-3},400,2,1,1,PL[0]);full(g,{x:0,z:-3},356,2,2,401,PL[1]);full(g,{x:11.5,z:-3},300,3,1,1)}
+{const g=IDL[9];van(g,{x:4,z:2});full(g,{x:-13,z:-5},400,2,1,1);full(g,{x:-13,z:6},356,2,2,401)}
+
+/* ==================================================================
+ *  場面の時間割（いつ・何を・どう動かすか）。再生バーで行き来できるよう、
+ *  毎回はじめの状態から、その時刻までの動きを順に当てはめて絵を決める
+ * ================================================================== */
+const E={io:k=>k<.5?4*k*k*k:1-(2-2*k)**3/2,out:k=>1-(1-k)**3,in:k=>k*k,lin:k=>k,back:k=>1+2.4*(k-1)**3+1.4*(k-1)**2};
+let Q=null,T=0,playing=false,dirty=true;
+const lv=(n,k)=>k in n.last?n.last[k]:n.p0[k];
+function to(n,pr,t,d=.7,e=E.io){const a={};for(const k in pr){a[k]=lv(n,k);n.last[k]=pr[k]}Q.nodes.add(n);Q.tr.push({t,d,e,f:k=>{for(const q in pr)n.p[q]=a[q]+(pr[q]-a[q])*k}});Q.end=max(Q.end,t+d);return t+d}
+function fn(t,d,f,e=E.lin){Q.tr.push({t,d,e,f});Q.end=max(Q.end,t+d);return t+d}
+const set=(n,pr,t)=>to(n,pr,t,0);
+function pop(n,t,d=.45){const s=n.p0.s;n.p0.s=n.p.s=0;return to(n,{s},t,d,E.back)}
+const show=(n,t)=>{n.p0.v=n.p.v=0;return set(n,{v:1},t)},hide=(n,t)=>set(n,{v:0},t);
+function swap(n,t,x){const i=n.it[0];Q.sw.push({i,o:i.tx});Q.tr.push({t,d:0,e:E.lin,f:()=>{i.tx=x}})}
+/* 持ち上げて、運んで、置く */
+function carry(n,p,t,h=4,d=1.5){const y1=max(lv(n,'y'),p.y||0)+h,{y=0,...r}=p;to(n,{y:y1},t,d*.3,E.out);to(n,r,t+d*.2,d*.55);return to(n,{y},t+d*.72,d*.28,E.in)}
+const rd=s=>max(1.5,.9+s.length*.085);
+function say(t,s,me){Q.say.push({t,s:s.replace(/〜/g,'〜\u2060'),me});const e=t+rd(s);Q.end=max(Q.end,e);return e}
+const cam=(t,v,d=1.1)=>{const p=POS[Q.s];Q.cam.push({t,d,v:{x:v.at[0]+p[0],y:v.at[1],z:v.at[2]+p[1],w:v.w,h:v.h,th:v.th||0,el:v.el}});Q.end=max(Q.end,t+d)};
+const TL=$('tags');
+/* ラベル。side='r'/'l'で横に出す */
+function tag(n,o,s,c='',t0=0,t1=1e9,side){const e=document.createElement('span');e.className='tg '+c;e.textContent=s;e.style.visibility='hidden';TL.append(e);const g={n,o,e,t0,t1,side,c};Q.tags.push(g);return g}
+/* 数が動くラベル。fは、いまの文字を返す */
+const count=(n,o,s,c,t0,t1,f)=>{const g=tag(n,o,s,c,t0,t1);g.live=f;return g};
+function mark(ok,o,t,s=1,par=Q.r){const n=N(par,{x:o[0],y:o[1],z:o[2],s}).add(markG(ok),{cast:0});n.bill=1;pop(n,t,.5);return n}
+const angle=(a,b)=>a+((b-a)%(2*PI)+3*PI)%(2*PI)-PI;
+function turn(d,a,t,k=.25){return to(d,{ry:angle(lv(d,'ry'),a)},t,k)}
+function walk(d,P,t,sp=13){for(const[X,Z]of P){const x=lv(d,'x'),z=lv(d,'z'),L=hypot(X-x,Z-z),k=L/sp;turn(d,atan2(X-x,Z-z),t);to(d,{x:X,z:Z},t,k,E.lin);fn(t,k,q=>{const s=q<1?sin(q*L/3*PI):0;d.p.y=abs(s)*.55;if(!d.hold){d.aL.p.rx=s*.5;d.aR.p.rx=-s*.5}});t+=k}return t}
+const hold=(d,t)=>{to(d.aL,{rx:-1.25},t,.3);return to(d.aR,{rx:-1.25},t,.3)},drop=(d,t)=>{to(d.aL,{rx:0},t,.3);return to(d.aR,{rx:0},t,.3)};
+
+/* 束を階段のように開いて、中の番号を上から順に見せる。L=[番号,上0/下1]、null は「…」（途中を省く印） */
+function spread(o,L,H,t,keep=2.4,dy=.92,dz=1.48){const n=L.length,u=[0];for(let i=1;i<n;i++)u.push(u[i-1]+(L[i]&&L[i-1]?1:1.28));const m=u[n-1],A=L.map((q,i)=>{const y0=max(0,H*(1-i/(n-1))-(i===n-1?0:.07)),y1=.2+(m-u[i])*dy,z1=o.z+(u[i]-m/2)*dz,k=q?piece(Q.r,{x:o.x,y:y0,z:o.z},q[0],q[1]):N(Q.r,{x:o.x,y:y1,z:o.z+(u[i-1]-m/2)*dz+1.9}).add(geo('dotv',b=>{for(const i of[-1,0,1])b.ball(0,i*.72,0,.2,'#ffffff',0,PI,12)}),{cast:0});
+  if(q){show(k,t);to(k,{y:y1,z:z1},t+.02,.95)}else pop(k,t+.95,.3);return{k,q,y0}});
+ const e=t+1+keep;for(const a of A)if(a.q){to(a.k,{y:a.y0,z:o.z},e,.7);hide(a.k,e+.72)}else to(a.k,{s:0},e,.2);return{A,open:t+1,shut:e,end:e+.75}}
+
+/* ==================================================================
+ *  場面
+ * ================================================================== */
+const S={
+/* 全体 */
+all(){cam(0,{at:[0,0,4],w:92,h:62,el:.95},1.2);
+ const seg=ROAD.slice(1).map((q,i)=>hypot(q[0]-ROAD[i][0],q[1]-ROAD[i][1])),L=seg.reduce((a,b)=>a+b),at=s=>{let i=0;while(i<seg.length-1&&s>seg[i])s-=seg[i++];const k=min(1,s/seg[i]),a=ROAD[i],b=ROAD[i+1];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]};
+ const b=N(Q.r,{x:ROAD[0][0],z:ROAD[0][1],s:1.5}).add(geo('bdl',b=>b.cyl(0,.1,0,3.4,.5,C.ye,.2,28).box(0,.6,0,3.6,1.6,4.8,C.wh,.15).box(0,.9,0,3.7,.45,4.9,C.re,.1)));
+ const t0=1.1,D=10.5;fn(t0,D,k=>{const p=at(k*L);b.p.x=p[0];b.p.z=p[1];b.p.y=abs(sin(k*42))*.9});
+ const pass=i=>{const row=(i-1)/3|0,b0=[0,seg[0]+seg[1],seg[0]+seg[1]+seg[2]+seg[3]][row];return t0+D*(b0+abs(POS[i][0]-[-72,79,-79][row]))/L};
+ for(let i=1;i<10;i++)tag(ST[i],[0,[0,12,12,13.5,9.5,14,10.5,12,7,10][i],-4],`${STEPS[i].n} ${STEPS[i].s}`,'st',pass(i)-.2);
+ say(.4,'1/8にデータをもらう');say(pass(2)-.3,'PDFにして、印刷してもらう');say(pass(4)-.3,'切り離して、裁断して、連番に重ねる');say(pass(7)-.3,'封筒に入れて、箱に詰めて、発送する')},
+/* ① */
+data(){cam(0,{at:[0,6.2,-6],w:26.5,h:10.4,el:.36});const r=Q.r,a=doll(r,{x:-21,z:-3,ry:.7},C.pk,{n:1}),b=doll(r,{x:21,z:-3,ry:-.7},C.ye);
+ tag(a,[0,11.6,0],'アクロ担当','',.5);tag(b,[0,11.6,0],'帳票担当','',.5);to(cal.pg,{rx:-6.05},1.2,1.1);hide(cal.pg,2.3);say(.6,'1/8に');
+ const d=N(r,{x:-11.5,y:8.4,z:-5.6}).add(geo('datac',b=>b.box(0,0,0,5.2,3.6,.5,'#ffffff',.25))).add(geo('dataf',b=>b.front(0,.2,.27,4.8,3.2)),{tx:tText('データ',{w:384,h:256,bg:'#1d5a46',fg:'#ffffff'}),cast:0,lit:0});
+ let t=2.8;say(t-.1,'元になるデータを、アクロ担当からもらう');pop(d,t);to(d,{z:0,y:9},t+.5,.5);fn(t+1.1,1.5,k=>{d.p.x=-11.5+23*k;d.p.y=9+sin(k*PI)*4;d.p.rz=-sin(k*PI*2)*.12},E.io);d.last.x=11.5;
+ to(d,{z:-5.6,y:7.6},t+2.75,.45);to(d,{s:.05},t+3.1,.25);hide(d,t+3.4);swap(mB.sc,t+3.4,tScr('帳票担当',['元になるデータ','-','-'],'受け取り ✓'));to(b,{y:1.1},t+3.4,.18,E.out);to(b,{y:0},t+3.6,.18,E.in);to(r,{},t+3.8,1.4)},
+/* ① 1/12に引き抜きリスト */
+plist(){cam(0,{at:[0,6.2,-6],w:26.5,h:10.4,el:.36});const r=Q.r,a=doll(r,{x:-21,z:-3,ry:.7},C.pk,{n:1}),b=doll(r,{x:21,z:-3,ry:-.7},C.ye);
+ tag(a,[0,11.6,0],'アクロ担当','',.5);tag(b,[0,11.6,0],'帳票担当','',.5,6.2);swap(cal.f,0,tCal('1/12','火曜日'));swap(cal.pg,0,tCal('1/8','金曜日'));to(cal.pg,{rx:-6.05},1.2,1.1);hide(cal.pg,2.3);say(.6,'1/12に');
+ const l=plst(r,{x:-11.5,y:7.6,z:-1,s:.62});let t=2.8;say(t-.1,'引き抜きリストを、アクロ担当からもらう');pop(l,t);fn(t+.8,1.5,k=>{l.p.x=-11.5+23*k;l.p.y=7.6+sin(k*PI)*3;l.p.rz=-sin(k*PI*2)*.1},E.io);l.last.x=11.5;
+ to(l,{y:.4,z:1.6,s:1,rx:-.1},t+2.4,.7);cam(t+2.7,{at:[11.5,4.8,0],w:9.4,h:6.6,el:.28},1.3);say(t+3.4,'発送しない人と、資料を追加する人の一覧');to(r,{},t+4,2.2)},
+/* ② 一覧に加工 */
+list(){cam(0,{at:[0,7.6,-2],w:12.8,h:9.2,el:.3});const r=Q.r,T1=[1,6,2,5,3,4],to2=T1.map(n=>KB.findIndex(q=>q.n===n));swap(mC.sc,0,tText('',{w:64,h:40,bg:'#e6f0ea'}));
+ const y=i=>12.6-i*2.1,row=T1.map((n,i)=>{const q=KB[to2[i]],k=N(r,{x:-2.9,y:y(i),z:0,rx:-.12}).add(gBx(13.4,1.8,.4,.15),col(C.wh)).add(geo('rowf',b=>b.front(0,.1,.21,13.1,1.6)),{tx:tex('row'+n,786,96,(g,w,h)=>{fr(g,'#fff',0,0,w,h);rr(g,q.c,8,9,206,h-18,10);tx(g,'区分'+n,111,h/2+3,62,'#fff','center');tx(g,q.t,236,h/2+3,48,'#4c5f55','left',540)}),cast:0});pop(k,.5+i*.12);return k});
+ tag(row[0],[0,2,0],'もらったデータ','',.9,3);say(.6,'もらったデータを');
+ say(2.6,'打出し番号設定表の、上から順に並べて');row.forEach((k,i)=>{to(k,{z:1.2+(i%3)*.7},2.9,.35);to(k,{y:y(to2[i])},3.3,1);to(k,{z:0},4.3,.35)});
+ const t=5.3;say(t,'その順に、総連番を付ける');row.map((k,i)=>[to2[i],k]).sort((a,b)=>a[0]-b[0]).forEach(([j,k])=>{const n=KB[j].n,c=CNT.find(q=>q[0]===n)[1],m=N(k,{x:9.7,y:.1,z:.05}).add(geo('nob',b=>b.box(0,0,0,5.4,1.6,.35,C.ye,.12))).add(geo('nof',b=>b.front(0,.05,.2,5.2,1.5)),{tx:tText(`${OFF[n]+1}〜${OFF[n]+c}`,{w:333,h:96,bg:'',px:60}),cast:0,bl:1});pop(m,t+.15+j*.25,.35)});
+ tag(row[3],[0,2,0],'差し込み用の一覧','ok',t+1.9);tag(row[3],[9.7,2,0],'総連番（例）','q',t+.4);to(r,{},t+1.9,1.8)},
+/* ② 連番を2つ付ける（上の段が総連番、下の段が区分内連番） */
+nums(){Q.dec=1;cam(0,{at:[0,0,1.6],w:19.4,h:8.4,el:1.02});const r=Q.r,A=[[10,-15],[11,-9.2],[12,-4],[766,4],[767,9.8],[768,15]],z0=3;
+ const c=A.map(([n,x],i)=>{const k=KN(n)[0],q=N(r,{x,z:z0}).add(gBx(4.9,.08,7.6),col(C.wh)).add(gTop(4.9,7.6,.09),{tx:tex('card'+k,392,608,(g,w,h)=>{fr(g,'#fff',0,0,w,h);fr(g,KC[k],0,0,w,132);tx(g,'区分'+k,w/2,70,96,'#fff','center')}),cast:0});pop(q,.4+i*.1);return q});pop(dots(r,{z:z0},1),.9);
+ const pl=(q,z,s,bg,fg)=>N(q,{y:.1,z}).add(geo('pl'+bg,b=>b.box(0,0,0,4.5,.22,2.4,bg,.08))).add(gTop(4.4,2.3,.23),{tx:tText(s,{w:352,h:184,bg:'',fg,px:148}),cast:0,bl:1});
+ say(.6,'総連番は、全体の通し番号');A.forEach(([n],i)=>pop(pl(c[i],-.6,String(n),C.ye,'#13201a'),1.7+i*.32+(i>2?.3:0),.35));const a=arrow(r,{x:-17.4,y:.1,z:-2.5},34.8);pop(a,3.9);tag(a,[17.4,.2,0],'総連番：最後まで続く','q',4.1);
+ let t=6;say(t,'区分内連番は、区分ごとの通し番号');const p=A.map(([n],i)=>{const[k,m]=KN(n),q=pl(c[i],2.2,String(m),KC[k],'#ffffff');pop(q,t+.9+i*.32+(i>2?.3:0),.35);return q});t+=3.6;
+ say(t,'区分が変わると、1に戻る');for(const[i,x]of[[1,.2],[4,.7]]){to(p[i],{y:1.7},t+x,.3,E.out);to(p[i],{y:.1},t+x+.3,.3,E.in);tag(c[i],[0,0,4],'区分内連番は1に戻る','st',t+x+.3,1e9,'b')}to(r,{},t+1.3,2)},
+/* ② 1枚に2人分 */
+two(){cam(0,{at:[0,0,4.4],w:18.4,h:7.2,el:.98});const r=Q.r,X=[-14,-6,2,13.4],Nn=[1,2,3,100];
+ const s=X.map((x,i)=>{const n=N(r,{x,z:4}).add(gBx(6.3,.06,8.9),col(C.wh)).add(geo('reTop',b=>b.top(0,.075,3.6,6.3,RD)),{tx:tRe(),cast:0});pop(n,.4+i*.12);tag(n,[0,0,4.6],`${Nn[i]}枚目`,'st',1,1e9,'b');return n});pop(dots(r,{x:7.7,z:4},1),.9);
+ say(.6,'100枚で1セット。まず、上に1〜100');s.forEach((n,i)=>pop(piece(n,{y:.05,z:-2.65},Nn[i],0),1.7+i*.4));
+ let t=3.9;say(t,'次に、下に101〜200');s.forEach((n,i)=>pop(piece(n,{y:.05,z:.95},Nn[i]+100,1),t+.4+i*.4));
+ t=6.7;say(t,'1枚目は 上が1・下が101');to(s[0],{y:2.2,rx:.12},t,.5);t=9.2;to(s[0],{y:0,rx:0},t,.4);say(t,'100枚目は 上が100・下が200');to(s[3],{y:2.2,rx:.12},t,.5);t=11.8;to(s[3],{y:0,rx:0},t,.4);say(t,'裁断したあと重ねるだけで、総連番の順に戻る')},
+/* ② PDFにする */
+pdf(){cam(0,{at:[1,5.4,-1.8],w:17.4,h:12.4,el:.5});const r=Q.r;swap(mC.sc,0,tScr('Word 差し込み印刷',['-','-']));
+ const tp=N(r,{x:-8.6,z:4}).add(gBx(6.3,.06,8.9),col(C.wh)).add(gTop(6.3,8.9,.075),{tx:tex('tmpl',448,633,g=>{fr(g,'#fff',0,0,448,633);for(const y of[0,256]){g.strokeStyle='#9aa9a1';g.lineWidth=3;g.setLineDash([12,9]);g.strokeRect(10,y+10,428,236);tx(g,'《住所》',30,y+50,42,'#5a6d63');tx(g,'《氏名》 様',30,y+104,42,'#5a6d63');tx(g,'《総連番》',424,y+162,50,'#13201a','right');tx(g,'《区分内連番》',424,y+218,44,'#b3261e','right')}}),cast:0});
+ const ls=N(r,{x:1,z:4}).add(gBx(8,.06,8.9),col(C.wh)).add(gTop(8,8.9,.075),{tx:tex('lst',512,570,(g,w,h)=>{fr(g,'#fff',0,0,w,h);fr(g,'#1d5a46',0,0,w,70);tx(g,'一覧',w/2,38,44,'#fff','center');for(let i=0;i<7;i++){const y=92+i*68;tx(g,i<6?String(i+1):'…',50,y+24,42,'#13201a','center');fr(g,'#c3cec8',110,y+14,150,18);fr(g,'#c3cec8',300,y+14,180,18)}}),cast:0});
+ pop(tp,.4);pop(ls,.7);tag(tp,[0,.1,4.5],'ひな形','st',.9,3.2,'b');tag(ls,[0,.1,4.5],'一覧','st',1.2,3.2,'b');say(.6,'Wordのひな形に、一覧を差し込む');
+ for(const[n,d]of [[tp,0],[ls,.35]]){to(n,{y:9,z:-8.6,x:0,rx:1.2},3.2+d,.8);to(n,{s:.1},3.55+d,.45);hide(n,4.02+d)}
+ swap(mC.sc,4.4,tScr('Word 差し込み印刷',['1枚目　1・101','2枚目　2・102','3枚目　3・103','…']));say(4.4,'PDFにする');
+ const px=9.6,tr=N(r,{x:px,z:3.4}).add(geo('pdfb',b=>b.box(0,0,0,7.6,.3,10.2,C.re,.12)));pop(tr,4.5);[1,2,3,4,5,6].forEach((q,i)=>{const n=sheet(r,{x:0,y:9,z:-8.6,rx:1.2,s:.2},tA4(q,q+100)),u=5+i*.38;show(n,u);to(n,{s:1},u,.3);to(n,{x:px,z:3.4,rx:0},u,.75);to(n,{y:.35+i*.13},u,.78,E.in)});
+ N(tr,{z:-5.4}).add(geo('pdfl',b=>b.box(0,0,0,7.6,4.7,.5,C.re,.2))).add(geo('pdflf',b=>b.front(0,1.7,.27,7,2.8)),{tx:tText('PDF',{w:360,h:144,bg:'',fg:'#fff',px:128}),cast:0,bl:1});to(r,{},7.8,1.2)},
+/* ③ 渡す */
+hand(){cam(0,{at:[-8.5,5,-7],w:18,h:10.6,el:.42,th:-.16});const r=Q.r,a=doll(r,{x:-29,z:7,ry:1.4},C.ye),m=doll(r,{x:-8.6,z:-10,ry:-1},C.pu);gPrint(r);a.hold=1;
+ const tP=tText('PDF',{w:304,h:208,bg:'',fg:'#fff',px:130}),card=(p,q)=>N(p,q).add(geo('pdc',b=>b.box(0,0,0,4.2,3,.5,C.re,.2))).add(geo('pdcf',b=>b.front(0,.2,.27,3.8,2.6)),{tx:tP,cast:0,bl:1}),d=card(a,{y:4.6,z:3.1});hold(a,0);
+ tag(a,[0,11.6,0],'帳票担当','',.4);tag(m,[0,11.6,0],'情報政策課 前田さん','',.4);say(.3,'PDFデータを、前田さんに渡す');
+ let t=walk(a,[[-18,-3.6]],.5,8.5);turn(a,2.17,t);t+=.35;say(t,'印刷をお願いします。',1);t+=1.2;hide(d,t+.05);
+ const e=card(r,{x:-15.4,y:4.6,z:-5.4,ry:2.17});show(e,t);drop(a,t+.3);hold(m,t);to(e,{x:-11.2,z:-8.4,ry:-1,y:5},t+.05,.8);t+=1.6;to(e,{x:2,y:13.5,z:-3,ry:0},t,.9);to(e,{y:11.6,s:.2},t+.9,.35);hide(e,t+1.27);drop(m,t+.3);turn(m,1.1,t+.2);say(t,'情報政策課で印刷してもらう');to(r,{},t+1.5,1)},
+/* ③ 連続用紙に印刷 */
+print(){cam(0,{at:[4,3.4,-1.5],w:21.6,h:10,el:.56,th:.12});const r=Q.r,g=gPrint(r);doll(r,{x:-6.5,z:-11,ry:.5},C.pu);const D=5.4,j=22;let s0=0;for(let i=1;i<=j;i++)s0+=hypot(RO[i][0]-RO[i-1][0],RO[i][1]-RO[i-1][1]);
+ Q.nodes.add(g.a).add(g.b);fn(.6,D,k=>{const s=-k*6;g.i.it[0].uv=[0,s,1,1];g.o.it[0].uv=[0,s-s0/8.9,1,1];g.a.p.sy=1-.5*k;g.b.p.sy=.12+.88*k});g.o.it[0].uv=[0,-s0/8.9,1,1];g.b.p0.sy=.12;
+ tag(g.a,[-1,0,4],'ストックフォーム（連続用紙）','st',1,5.4,'b');say(.6,'ストックフォームに、続けて印刷される');tag(g.b,[0,0,4],'印刷ずみ','st',3,1e9,'b');
+ cam(5.2,{at:[13,3.6,-2],w:11.5,h:7,el:.66,th:.2},1.3);say(5.4,'ページの境目に、ミシン目がある');tag(g,[RO[j][0],RO[j][1]+.1,-3.6],'ミシン目','q',6.2);to(r,{},6.2,2.2)},
+/* ③ ずれの確認 */
+zure(){Q.dec=1;cam(0,{at:[0,0,2.6],w:15.4,h:7.6,el:1.12});const r=Q.r,pg=k=>tex('zu'+k,448,633,g=>{fr(g,'#fff',0,0,448,633);g.strokeStyle='#1f5ccc';g.lineWidth=4;g.setLineDash([10,8]);for(const y of[0,256])g.strokeRect(24,y+26,250,120);g.strokeStyle='#13201a';g.lineWidth=2.5;g.setLineDash([14,10]);for(const y of[256,512]){g.beginPath();g.moveTo(0,y);g.lineTo(448,y);g.stroke()}
+   const s=k?.9:1;g.setLineDash([]);g.translate(k?22:0,0);g.scale(s,s);for(const y of[0,256]){tx(g,'〒000-0000',40,y+56,34);tx(g,'〇〇町〇〇',40,y+92,34);tx(g,'〇〇 様',40,y+128,34);tx(g,y?'下':'上',400,y+196,84,'#4c5f55','right')}});
+ const a=sheet(r,{x:-6.6,z:2.4,s:1.25},pg(0)),b=sheet(r,{x:6.6,z:2.4,s:1.25},pg(1));pop(a,.4);pop(b,.6);say(.5,'最初の数枚で、文字の位置を確かめる');tag(a,[0,.1,-4.6],'枠に合っている','ok',2.4);mark(1,[-6.6,.9,6.9],2.6,.62);
+ tag(b,[0,.1,-4.6],'縮小されて、ずれている','ng',4.4);mark(0,[6.6,.9,6.9],4.6,.62);say(4.2,'用紙に合わせて縮小されると、下へいくほどずれる');to(r,{},5,2.4)},
+/* ③ 切り離す前のまま受け取る */
+recv(){cam(0,{at:[7,3.8,5],w:17.4,h:10,el:.46,th:-.04});const r=Q.r,g=gPrint(r),m=doll(r,{x:-3,z:9,ry:PI/2},C.pu),a=doll(r,{x:17,z:9,ry:-PI/2},C.ye);hide(g.b,.9);const p=fan(r,{x:19.6,z:-3},9,1);show(p,.9);hold(m,.8);a.hold=1;
+ tag(m,[0,11.6,0],'情報政策課 前田さん','',.4);tag(a,[0,11.6,0],'帳票担当','',.4);say(.5,'印刷が終わったら、前田さんから受け取る');to(p,{y:8},.95,.5);to(p,{x:3.85,z:9},1.4,.9);to(p,{y:3.7},2.2,.4);
+ let t=3.2;hold(a,t-.2);to(p,{x:10.15},t,.8);drop(m,t+.7);t+=1.1;say(t,'まだ切り離す前。ミシン目でつながっている');const z=accord(r,{x:10.15,y:5.55,z:9,sy:.02});show(z,t+.1);to(z,{sy:1},t+.15,.9);tag(z,[0,2.9,3.65],'切り離す前','q',t+.7,t+3.6);
+ const e=to(z,{sy:.02},t+3.4,.6);hide(z,e);hide(p,e+.05);const c=fan(a,{y:3.7,z:6.85,ry:PI/2},9,1);show(c,e+.05);say(e,'このまま、切り離しの装置へ');walk(a,[[32,17]],e+.1,8);to(r,{},e+1.4,.8)},
+/* ④ 切り離し */
+burst(){cam(0,{at:[0,3.6,-4],w:22,h:10,el:.54,th:.1});const r=Q.r,g=gBurst(r),D=6.6,k0=.7,n=11;tag(doll(r,{x:-10.4,z:-12,ry:.5},C.ye),[0,11.6,0],'帳票担当','',.5);
+ Q.nodes.add(g.a);fn(k0,D,k=>{g.i.it[0].uv=[0,-k*n,1,1];g.a.p.sy=1-.82*k});const p=a4Pile(r,{x:13.4,y:1,z:-4,ry:-PI/2,sy:.03},0,0,1.6);show(p,k0+D/n);fn(k0,D,k=>{p.p.sy=.03+.97*((k*n|0)/n)});
+ const s=sheet(r,{v:0,x:4,y:5,z:-4,ry:-PI/2},tA4('',''));fn(k0,D,k=>{const u=k*n,c=u%1;if(k>=1){s.p.v=0;return}s.p.v=1;const q=min(1,c/.85);s.p.x=3.4+10*q;s.p.y=5-(3.9-1.6*p.p.sy)*q*q;s.p.rz=-.2*sin(q*PI)});
+ tag(BU,[0,8,0],'専用の装置','st',.8);tag(g.a,[-1,0,4],'つながったままの印刷物','',.9,4.6,'b');say(.6,'帳票担当が、専用の装置に通す');say(3,'ミシン目に沿って、1枚ずつ切り離される');tag(N(r,{x:13.4,z:-4}),[0,0,4.4],'A4','ok',4.2,1e9,'b');to(r,{},k0+D,1.2)},
+/* ④ A4の束 */
+a4(){Q.dec=1;cam(0,{at:[.6,0,4],w:12.6,h:7.4,el:.9,th:-.1});const r=Q.r,p=a4Pile(r,{x:4,z:4},2,102,1.8),s=sheet(r,{x:4,y:1.82,z:4},tA4(1,101));pop(p,.4);pop(s,.4);
+ say(.6,'A4で重なった状態になる');tag(s,[3.2,0,-2.6],'上の人','up',2.2,1e9,'r');tag(s,[3.2,0,.9],'下の人','lo',2.6,1e9,'r');say(2.3,'1枚に、2人分が載っている');
+ carry(s,{x:-7,y:0,z:4},4.4,3,1.5);tag(p,[0,1.8,-4.7],'2枚目','st',6,7.4);tag(s,[0,.1,-4.7],'1枚目','st',6);carry(s,{x:4,y:1.82},7.4,3,1.5);say(7.6,'いちばん上が1枚目になっているか確かめる');mark(1,[-5.4,1.6,4],9.2,.8);to(r,{},9.2,1.8)},
+/* ⑤ 100枚ずつ */
+sets(){Q.dec=1;cam(0,{at:[0,2,4],w:12,h:7.8,el:.78});const r=Q.r,g=[0,1,2].map(i=>a4Pile(r,{y:(2-i)*1.24,z:4},i*200+1,i*200+101));g.forEach(n=>pop(n,.35));
+ say(.6,'切り離したA4の束を、100枚ずつに分ける');let t=2.9;to(g[0],{y:9},t,.8);const l=sheet(r,{y:8.9,z:4},tA4(100,200));show(l,t+.8);to(l,{x:-8.2},t+.85,.6);to(l,{y:2.5},t+1.3,.55,E.in);to(g[0],{x:9.6,y:0},t+.9,1.1);
+ cam(t+.4,{at:[.6,1.6,4],w:15.4,h:7.8,el:.86},1.1);t+=2.1;tag(l,[0,.1,-4.6],'100枚目','st',t);tag(g[1],[0,1.3,-4.6],'101枚目','st',t,t+4);
+ say(t,'上の番号が、100の次に201。ここがセットの切れ目');pop(arrow(r,{x:-5.4,y:3.4,z:1.35},4.4),t+.4);const ar=Q.r.kids[Q.r.kids.length-1];to(ar,{s:0},t+4,.2);t+=4;
+ to(l,{x:9.6,y:.02},t,.6);hide(l,t+.62);cam(t+.2,{at:[0,0,4.2],w:16,h:7.6,el:.86},1.1);to(g[0],{x:-10.4},t+.7,.8);fn(t+.7,.8,k=>{g[0].p.y=sin(k*PI)*5},E.io);t+=1.3;to(g[1],{y:5},t,.35);to(g[2],{x:10.4},t+.15,.7);to(g[1],{y:0},t+.8,.35,E.in);t+=1.2;
+ g.forEach((n,i)=>tag(n,[0,.1,4.5],`${i+1}セット目`,'st',t,1e9,'b'));say(t,'100枚で1セット。200人分になる');to(r,{},t,2.4)},
+/* ⑤ 裁断 */
+cut(){cam(0,{at:[0,3.8,-2.6],w:12.6,h:8.6,el:.86,th:.5});const r=Q.r,p=a4Pile(r,{y:0,z:12},1,101),Y=3.42,Z=-4.92;
+ say(.4,'6階の裁断機に、1セット（100枚）を置く');to(p,{y:4.6},.6,.5);to(p,{z:Z+.85},1.1,1);to(p,{y:Y},2.1,.35,E.in);
+ const chop=(t,s,n)=>{to(CU.cl,{y:4.64},t,.35);to(CU.bl,{y:Y},t+.45,.28,E.in);tag(CU,[8.2,9,1.6],s,'q',t+.1,t+2.6);say(t,n);to(CU.bl,{y:7.2},t+1.1,.5);return to(CU.cl,{y:8.7},t+1.15,.45)};
+ let t=chop(2.9,'1回目','1回目：上の人と下の人の間を切る');to(p.up,{z:-3.3},t-.35,.4);t+=.6;to(p.up,{y:4},t,.4);to(p.up,{x:-10,z:11},t+.3,.9);to(p.up,{y:-Y},t+1.1,.4,E.in);t+=1.2;to(p,{z:Z-2.75},t,.6);to(p.up,{z:14.6},t,.6);
+ t=chop(t+.8,'2回目','2回目：下の余りを切り落とす');to(p.re,{z:4.3},t-.35,.4);t+=.5;to(p.re,{x:10,z:14.6},t,.9);to(p.re,{y:-Y},t+.6,.4,E.in);to(p.lo,{y:3},t+.6,.4);to(p.lo,{x:0,z:14.6},t+.9,.9);to(p.lo,{y:-Y},t+1.7,.4,E.in);
+ cam(t+.4,{at:[0,.8,3.4],w:14.6,h:9.4,el:.92,th:.08},1.6);tag(p.up,[0,1.3,-1.8],'上の束','up',t+2.1);tag(p.lo,[0,1.3,-1.8],'下の束','lo',t+2.1);tag(p.re,[0,1.3,-.8],'余り','',t+2.1);to(r,{},t+2.1,1.8)},
+/* ⑤ 2つの束 */
+parts(){Q.dec=1;cam(0,{at:[0,.4,2.4],w:12.4,h:7,el:.82});const r=Q.r,p=a4Pile(r,{z:2.4},1,101);pop(p,.3);say(.5,'切り終わると');to(p.up,{y:3},1.5,.4);to(p.lo,{y:3},1.7,.4);to(p.up,{x:-6,z:-1.6},1.8,.8);to(p.lo,{x:6,z:-1.6},2,.8);to(p.up,{y:0},2.6,.35,E.in);to(p.lo,{y:0},2.8,.35,E.in);to(p.re,{z:9},1.9,.7);to(p.re,{s:.01},2.5,.3);hide(p.re,2.85);
+ say(3,'上の束は1〜100、下の束は101〜200');tag(p.up,[0,1.3,-1.9],'上の束 1〜100','up',3.2);tag(p.lo,[0,1.3,-1.9],'下の束 101〜200','lo',3.2);
+ for(const[q,n,k]of [[p.up,100,0],[p.lo,200,1]]){const s=piece(q,{y:.02},n,k);show(s,4.4);to(s,{z:4.4},4.4,.8);tag(s,[0,0,1.9],'いちばん下の1枚','',5.2,1e9,'b')}to(r,{},5.2,2.2)},
+/* ⑥ 上を下の上に */
+stack(){cam(0,{at:[0,1.4,.6],w:12.6,h:6.6,el:.78});const r=Q.r,a=pPile(r,{x:-7},1,0),b=pPile(r,{x:7},101,1);pop(a,.3);pop(b,.45);
+ say(.6,'上の束を');say(2.2,'下の束の上に重ねる');let t=carry(a,{x:7,y:1.22},2.6,4.4,1.8);tag(a,[0,1.3,-1.9],'上の束 1〜100','up',.8,t);tag(b,[0,1.3,-1.9],'下の束 101〜200','lo',.8,2.9);
+ t+=.3;tag(a,[3.2,.6,1.8],'1〜100','up',t,t+1.4,'r');tag(b,[3.2,.6,1.8],'101〜200','lo',t,t+1.4,'r');t+=1.4;cam(t-.3,{at:[5.6,3.7,0],w:8.6,h:8.7,el:.74},1.1);say(t,'中を開いてみると、総連番が1〜200の順になっている');hide(a,t);hide(b,t);
+ const s=spread({x:7,z:0},[[1,0],[2,0],null,[99,0],[100,0],[101,1],[102,1],null,[200,1]],2.42,t,4.4);tag(s.A[4].k,[-3.2,0,1.6],'100の次が101','ok',s.open+.9,s.shut,'l');mark(1,[.2,6.4,-2],s.open+1.5,.8);
+ set(a,{v:1},s.end);set(b,{v:1},s.end);cam(s.shut+.2,{at:[4.8,1.8,0],w:8.4,h:5.4,el:.7},1);tag(a,[3.2,.6,1.8],'1〜100','up',s.end,1e9,'r');tag(b,[3.2,.6,1.8],'101〜200','lo',s.end,1e9,'r');const m=Q.r.kids[Q.r.kids.length-1];to(m,{x:.6,y:2.4,z:.4,s:.62},s.shut+.2,1);to(r,{},s.end,1.8)},
+/* ⑥ 逆はだめ */
+wrong(){cam(0,{at:[0,1.4,.6],w:12.6,h:6.6,el:.78});const r=Q.r,a=pPile(r,{x:-7},1,0),b=pPile(r,{x:7},101,1);pop(a,.3);pop(b,.45);
+ say(.6,'下の束を、上に重ねてしまうと');let t=carry(b,{x:-7,y:1.22},2.4,4.4,1.8);tag(a,[0,1.3,-1.9],'上の束 1〜100','up',.8,2.7);tag(b,[0,1.3,-1.9],'下の束 101〜200','lo',.8,t);
+ t+=.5;cam(t-.2,{at:[-5.6,3.5,0],w:8.6,h:8.3,el:.74},1.1);say(t,'101〜200のあとに、1〜100が来てしまう');hide(a,t);hide(b,t);
+ const s=spread({x:-7,z:0},[[101,1],[102,1],null,[200,1],[1,0],[2,0],null,[100,0]],2.42,t,3.6);tag(s.A[3].k,[3.2,0,1.6],'200の次が1','ng',s.open+.4,s.shut,'r');const x=mark(0,[-.4,6,-2],s.open+.9,.8);to(x,{s:0},s.shut,.25);
+ set(a,{v:1},s.end);set(b,{v:1},s.end);cam(s.shut+.2,{at:[0,1.8,.6],w:12.6,h:6.6,el:.76},1);t=s.end+.1;say(t,'小さい番号が、いつも上');carry(b,{x:7,y:0},t,3,1.3);carry(a,{x:7,y:1.22},t+1.5,3.4,1.4);tag(a,[-3.2,.6,1.8],'1〜100','up',t+3,1e9,'l');tag(b,[-3.2,.6,1.8],'101〜200','lo',t+3,1e9,'l');mark(1,[-4.6,2,.6],t+3.2,.7);to(r,{},t+3,1.8)},
+/* ⑥ セットどうし */
+join(){Q.dec=1;cam(0,{at:[0,2.4,.6],w:15.4,h:8,el:.68});const r=Q.r,g=[0,1,2].map(i=>{const n=N(r,{x:-11+i*11,z:1});pPile(n,{y:1.22},i*200+1,0);pPile(n,{},i*200+101,1);pop(n,.3+i*.15);tag(n,[0,0,1.9],`${i+1}セット目`,'st',.9,3.4,'b');return n});
+ say(.6,'1セットずつ、連番になっている');say(3,'小さい番号のセットを、上に重ねていく');let t=carry(g[0],{x:0,y:2.46},3.4,3,1.6);t+=.35;to(g[0],{y:5.8},t,.5);to(g[1],{y:3.34},t,.5);to(g[2],{x:0},t+.35,.8);to(g[0],{y:4.92},t+1.15,.35,E.in);t=to(g[1],{y:2.46},t+1.15,.35,E.in);
+ cam(t-.7,{at:[1.2,3.7,1],w:9.6,h:7,el:.52},1.1);t+=.4;g.forEach((n,i)=>tag(n,[3.2,1.2,1.8],`${i*200+1}〜${i*200+200}`,'st',t+i*.35,1e9,'r'));say(t,'上から 1〜200、201〜400、401〜600');mark(1,[-6,4.4,1],t+1.5,.9);to(r,{},t+1.4,1.6)},
+/* ⑥ 最後のセット */
+last(){Q.dec=1;cam(0,{at:[1.4,.8,2.4],w:12.8,h:7.4,el:.86});const r=Q.r,p=a4Pile(r,{z:2.4},6201,6251,.65);pop(p,.3);tag(p,[0,.7,-4.7],'最後のセット（例：6,299人なら50枚）','st',.8,3.4);say(.6,'最後のセットは、100枚にならない');
+ const l=N(r,{z:2.4}).add(gBx(6.3,.06,8.9),col(C.wh)).add(gTop(6.3,8.9,.075),{tx:tex('lastp',448,633,g=>{dPc(g,0,0,448,6250,0);dPc(g,0,256,448,'空欄',1);dRe(g,0,512,448,121)}),cast:0});show(l,3.4);to(l,{x:8},3.4,.8);tag(l,[0,.1,-4.7],'最後の1枚','st',4.2,7);say(3.7,'人数が奇数なら、最後の1枚の下が空欄になる');fn(4.6,1.2,k=>{l.p.y=abs(sin(k*PI*2))*.8});to(l,{x:0},7,.6);hide(l,7.6);
+ let t=7.8;say(t,'重ね方は同じ。上の束を、下の束の上に');to(p.re,{z:9},t,.6);to(p.re,{s:.01},t+.5,.25);hide(p.re,t+.76);to(p.up,{x:-5.4,z:-1.4},t+.2,.8);to(p.lo,{x:7,z:-1.4},t+.2,.8);t+=1.3;const u=t+1.3,e=carry(p.up,{x:7,y:.67,z:-1.4},u,3.6,1.5);tag(p.up,[0,.6,-1.9],'6201〜6250','up',t);tag(p.lo,[0,.6,-1.9],'6251〜6299','lo',t,u+.4);
+ tag(p.lo,[0,0,1.9],'6251〜6299','lo',e,1e9,'b');mark(1,[-.4,1.6,1],e+.4,.85);to(r,{},e+.4,1.8)},
+/* ⑥ つなぎ目 */
+check(){Q.dec=1;cam(0,{at:[0,5,.6],w:11,h:8,el:.54});const r=Q.r,g=[0,1,2,3,4,5].map(i=>pPile(r,{x:1.5,y:(5-i)*1.22},i*100+1,i%2));g.forEach(n=>pop(n,.3));say(.5,'重ね終わったら、つなぎ目の総連番を確かめる');let t=2.8;
+ [0,1,2].forEach(j=>{const L=j*100+100,k=j%2,y=(4-j)*1.22;for(let i=0;i<=j;i++)to(g[i],{y:(5-i)*1.22+3.4},t,.5);const s=piece(r,{x:1.5,y:y+1.24+3.3},L,k);show(s,t+.5);to(s,{x:-6,y:y+1.3},t+.5,.6);tag(s,[0,0,1.9],k?'下の束の最後':'上の束の最後',k?'lo':'up',t+1.1,t+3,'b');tag(g[j+1],[3.2,.9,1.8],'その次',(j+1)%2?'lo':'up',t+1.1,t+3,'r');
+  say(t+.6,`${L}の次が、${L+1}`);const m=mark(1,[-6,y+4.3,0],t+1.4,.6);to(m,{s:0},t+2.9,.2);to(s,{x:1.5,y:y+1.24+3.3},t+3,.45);hide(s,t+3.45);for(let i=0;i<=j;i++)to(g[i],{y:(5-i)*1.22},t+3.45,.35,E.in);t+=4});
+ say(t,'続いていれば、封入へ');mark(1,[-5.2,4.4,1],t+.2,.95);to(r,{},t,1.8)},
+/* ⑦ 添付書類は先に入れてある（設定表の上から順に、左から並べる） */
+setin(){cam(0,{at:[0,.4,-1.4],w:19.6,h:9.2,el:.92});const r=Q.r;say(.5,'封筒は、区分ごとに用意してある');
+ KB.forEach((q,i)=>{const x=-15.5+i*6.2,e=envl(r,{x,z:6.4,s:.76}),A=['共通',...q.a];pop(e,.4+i*.1);tag(N(r,{x,z:6.4}),[0,0,1.9],'区分'+q.n,'st',1,1e9,'b');
+  A.forEach((s,j)=>{const c=docs(r,{x,y:.02+j*.02,z:-10+j*2.35,s:.76},s),u=2.7+i*.35+j*.12;pop(c,u,.35);const v=6.4+i*.95+j*.1;to(c,{y:1.6},v,.2);to(c,{z:6.4+(-1.05-(A.length-1-j)*.24)*.76},v+.1,.5);to(c,{y:(.075+j*.011)*.76},v+.45,.2)})});
+ say(2.6,'どの区分にも共通3点。そのほかは、区分で変わる');say(6.3,'区分ごとの添付書類が、先に入っている');const t=12.6,a=arrow(r,{x:-16,y:.3,z:1.4},32);pop(a,t);say(t,'並びは設定表の上から順。総連番も、この順につく');to(r,{},t+.6,2.2)},
+/* ⑦ 総連番の順に宛名台紙を入れる（区分の変わり目で封筒を切りかえる） */
+env(){cam(0,{at:[.4,.8,-1.6],w:17,h:8.8,el:.86});const r=Q.r,NO=[765,766,767,768],kd=n=>(n-1)%200<100?0:1,p=NO.map((n,i)=>pPile(r,{x:-11,z:1,v:i?0:1},n,kd(n)));tag(N(r,{x:-11,z:1}),[0,0,1.9],'宛名台紙（総連番の順）','st',.5,1e9,'b');p.forEach((q,i)=>{const[k,m]=KN(NO[i]);tag(q,[0,1.3,-1.9],`総連番 ${NO[i]}\n区分${k}の ${m}`,i===2?'q':'',.9)});
+ const st=[[2,-4.6],[3,4.8]].map(([k,x])=>{for(let i=0;i<4;i++)envFull(r,{x,y:i*.34,z:-9.4},k);tag(N(r,{x,z:-9.4}),[0,0,2.3],`区分${k}の封筒`,'st',.9,1e9,'b');return x});
+ say(.5,'封筒には、もう添付書類が入っている');let t=2.4;const A=[1.2,.85,1.15];
+ [0,1,2].forEach(i=>{const d=A[i],n=NO[i],g=i<2?0:1,e=envFull(r,{x:st[g],y:1.4,z:-9.4},g?3:2),s=piece(r,{x:-11,y:1.24,z:1},n,kd(n));
+  if(i===2){say(t,'区分内連番が1に戻ったら、封筒も次の区分に切りかえる');t+=.5}
+  to(e,{y:3},t,.25);to(e,{x:0,z:2.6},t+.2,.55);to(e,{y:0},t+.6,.25,E.in);t+=.95;if(!i)say(t-.3,'総連番の順に、宛名台紙を1枚ずつ入れる');
+  hide(p[i],t);to(p[i+1],{v:1},t,0);show(s,t);to(s,{y:4},t,.4*d,E.out);to(s,{x:0,z:-3},t+.3*d,.8*d);to(s,{y:.13},t+.9*d,.3*d,E.in);to(s,{z:2.6},t+1.25*d,.7*d);t+=2*d;
+  to(e,{y:1.8},t,.25*d);to(s,{y:1.93},t,.25*d);e.kids.forEach(q=>{if(q!==e.fl)to(q,{z:0},t,.2)});t+=.4*d;to(e,{x:10.4},t,.6*d);to(s,{x:10.4},t,.6*d);to(e,{y:i*.42},t+.6*d,.25*d,E.in);t=to(s,{y:i*.42+.13},t+.6*d,.25*d,E.in);tag(e,[3.6,.1,.4],String(n),kd(n)?'lo':'up',t,1e9,'r');t+=.25});
+ say(t,'総連番と封筒の区分が、同じ順でそろう');to(r,{},t,2.2)},
+/* ⑦ 水をつけて封をする（うらに返して、折り返しの糊を水でぬらして、折る） */
+glue(){cam(0,{at:[0,.6,-.6],w:15.4,h:7.8,el:.86});const r=Q.r,X=[-9.6,0,9.6],z0=1.8,e=X.map((x,i)=>{const n=envl(r,{x,z:z0});piece(n,{y:.13},765+i,1);pop(n,.3+i*.12);return n});
+ say(.5,'宛名台紙を入れたら');e.forEach((n,i)=>{const t=1.7+i*.12;to(n,{y:3.4},t,.35);to(n,{rz:PI},t+.15,.6);to(n.fl,{y:-.05},t+.4,.1);const o=N(n.fl).add(geo('flo',b=>flap(b,'#ecd0a0',.014)),{cast:0});show(o,t+.45);to(n,{y:.27},t+.7,.3,E.in)});
+ say(2.9,'折り返しは山形。水でくっつく糊が付いている');tag(N(r,{x:0,z:z0-4.7}),[0,.2,0],'乾いた糊','q',3.1,5.2);
+ const sp=N(r,{x:-14,y:5,z:-3}).add(geo('spg',b=>b.box(0,0,0,1.7,.45,1.3,'#6fb0ec',.14).box(0,.4,0,1.7,.75,1.3,C.ye,.18)));pop(sp,5.3);tag(sp,[0,1.3,0],'水','st',5.5);let t=5.8;say(t-.2,'水をつけて、折って封をする');
+ e.forEach((n,i)=>{const c=k=>({x:X[i]-(GP[k][0][0]+GP[k][1][0])/2,z:z0-2.15+(GP[k][0][1]+GP[k][1][1])/2}),d=.08;to(sp,{...c(0),y:.36},t,.35);
+  for(let k=0;k<12;k++){const w=N(n.fl).add(geo('wet'+k,b=>band(b,k,k+1,-.03,'#6fb0ec')),{cast:0});show(w,t+.35+(k+.5)*d);to(sp,c(k+1),t+.35+k*d,d,E.lin)}
+  to(sp,{y:3},t+1.33,.2);to(n.fl,{rx:-PI*.985},t+1.42,.5);t+=1.55});
+ to(sp,{x:15,y:7,s:0},t+.1,.5);t+=.7;tag(e[1],[0,-.3,2.2],'封ができた','ok',t,1e9,'b');to(r,{},t,2)},
+/* ⑧ 区分ごとに郵便箱へ */
+box(){cam(0,{at:[0,1,1.2],w:18.6,h:9.8,el:.84});const r=Q.r,G=[[2,400,6],[3,220,4],[4,120,4]],E1=[];let t=2.2;
+ const bs=G.map(([k,n],i)=>{const b=bin(r,{x:-12+i*12,z:-4.6}),q=row(b,{x:-4.35,y:.3,sx:.01},n);q.p0.v=0;pop(b,.3+i*.12);tag(b,[0,0,4.4],'区分'+k,'st',1,1e9,'b');return q});
+ say(.5,'封をした封筒を');G.forEach(([k,n,m],i)=>{for(let j=0;j<m;j++)E1.push([k,n,m,i,j])});E1.forEach(([k,n,m,i,j],q)=>{const e=envS(r,{x:0,y:(E1.length-1-q)*.31,z:9.6},KB.find(b=>b.n===k).c);pop(e,.5);const x=-12+i*12-4.35+n/50*(j+.5)/m;
+  to(e,{y:(E1.length-1-q)*.31+6},t,.3,E.out);to(e,{x,z:-4.6,ry:-PI/2,rx:-PI/2},t+.12,.6);to(e,{y:2.5},t+.66,.22,E.in);hide(e,t+.9);if(!j)set(bs[i],{v:1},t+.85);to(bs[i],{sx:(j+1)/m},t+.85,.2);t+=.4});
+ say(2.2,'区分ごとに、郵便箱へ入れる');t+=.8;tag(bs[0],[4,4.4,-3.6],'400通くらいで1箱','q',t);say(t,'1箱は、400通くらいが目安');to(r,{},t,2.2)},
+/* ⑧ 400通で区切る */
+split(){cam(0,{at:[0,1.2,-1],w:13,h:9.4,el:.88});const r=Q.r,z=-8.4,x0=-7.56,a=row(r,{x:x0,z,sx:.01},400),b=row(r,{x:x0+8,z,sx:.01,v:0},356),B1=bin(r,{x:-5.2,z:4.2}),B2=bin(r,{x:5.2,z:4.2});to(a,{sx:1},.5,.7,E.lin);set(b,{v:1},1.2);to(b,{sx:1},1.2,.6,E.lin);
+ const c=N(r,{z});count(c,[0,4.4,-3.6],'区分2：756通（例）','st',.6,3.4,()=>`区分2：${T<1.2?round(400*max(0,min(1,(T-.5)/.7))):round(400+356*min(1,(T-1.2)/.6))}通（例）`);say(.5,'たとえば、ひとつの区分が756通なら');pop(B1,2);pop(B2,2.15);
+ const ln=N(r,{x:x0+8,z}).add(geo('kiri',b=>b.box(0,-.1,0,.16,5,8.4,C.ye,.03)),{cast:0});pop(ln,2.8);say(3.2,'400通で区切る');to(b,{x:x0+9.6},3.5,.5);to(ln,{x:x0+8.8},3.5,.5);tag(a,[4,4.3,-3.6],'400通','st',4);tag(b,[3.56,4.3,-3.6],'356通','st',4);
+ to(ln,{s:0},5.2,.2);say(5.3,'1箱目に400通、2箱目に356通');to(a,{y:7},5.4,.45);to(a,{x:-9.55,z:4.2},5.7,.8);to(a,{y:.3},6.4,.4,E.in);to(b,{y:7},6.2,.45);to(b,{x:.85,z:4.2},6.5,.8);to(b,{y:.3},7.2,.4,E.in);tag(B1,[0,0,4.4],'1箱目','st',6.9,1e9,'b');tag(B2,[0,0,4.4],'2箱目','st',7.7,1e9,'b');to(r,{},7.7,2)},
+/* ⑧ 貼り紙 */
+label(){cam(0,{at:[0,1.7,1.6],w:11.4,h:5.8,el:.46});const r=Q.r,b=[[-5.2,400],[5.2,356]].map(([x,n],i)=>{const q=bin(r,{x});row(q,{x:-4.35,y:.3},n);pop(q,.3+i*.12);return q}),L=[lab(r,{x:-5.2,y:4.6,z:5,s:.7},2,1,1,400),lab(r,{x:5.2,y:4.6,z:5,s:.7},2,2,401,756)];
+ say(.5,'箱の前に、貼り紙をする');L.forEach((l,i)=>{const t=1.4+i*.5;pop(l,t);to(l,{y:.2,z:4.7,s:1},t+.8,.6);to(l,{z:4.13},t+1.4,.25,E.in)});
+ say(3.6,'区分いくつの、何箱目か');L.forEach(l=>tag(l,[0,3.2,0],'区分と、何箱目か','q',3.8,6.4));say(6.4,'総連番と区分内連番が、いくつ〜いくつか');L.forEach(l=>tag(l,[0,.1,0],'入っている番号','q',6.6,1e9,'b'));to(r,{},6.6,2.4)},
+/* ⑧ 引き抜いて、引き抜き棒を差し込む（後半は、まだ宛名台紙の束のとき） */
+pull(){cam(0,{at:[-2.4,3.6,1.4],w:13.4,h:8.6,el:.6,th:-.4});const r=Q.r,x0=1.4,X=x0-4.35+PL[1][0]/50,l=plst(r,{x:-10.6,y:.1,z:-4,rx:-.12,ry:-.25});pop(full(r,{x:x0,z:-2},356,2,2,401),.3);pop(l,.45);tag(l,[0,8.3,0],'引き抜きリスト','st',.9,7.6);
+ say(.5,'引き抜きリストの人の封筒を探して');const e=envN(r,{x:X,y:2.5,z:-2,ry:-PI/2,rx:-PI/2},521);show(e,2.5);say(2.5,'封筒の束から引き抜く');to(e,{y:9.6},2.6,.9);to(e,{x:-7,z:6,rx:0,ry:0},3.5,.9);to(e,{y:.02},4.1,.5,E.in);tag(e,[0,.4,-2.2],'総連番 521（例）','q',4.6,7.6);
+ const s=stick(r,{x:X,y:15,z:-2});show(s,5.2);say(5.1,'抜いた1通につき1本、段ボールの「引き抜き棒」を差し込む');to(s,{y:.3},5.3,1);tag(s,[0,7.7,0],'引き抜き棒','q',6.3);
+ let t=8.6;const p=[pPile(r,{x:20,y:1.22,z:-1},401,0),pPile(r,{x:20,z:-1},501,1)],c=piece(r,{x:20,y:.96,z:-1},521,1),b=stick(r,{x:38,y:.96,z:-1,rz:PI/2});p.forEach(q=>pop(q,t-.6,.3));cam(t,{at:[22.4,1.6,1.4],w:11.6,h:7.4,el:.7,th:.12},1.4);say(t,'まだ封入していなければ、宛名台紙の束から引き抜く');
+ tag(p[0],[0,1.3,-1.9],'宛名台紙の束','st',t+1);show(c,t+1.4);to(c,{x:27.6},t+1.5,.8);to(c,{y:3},t+2.2,.3);to(c,{x:27.2,z:6},t+2.4,.7);to(c,{y:0},t+2.9,.35,E.in);t+=3.5;say(t,'ここにも、引き抜き棒を差し込む');to(b,{x:26.8},t+.1,1);tag(b,[0,0,0],'引き抜き棒','q',t+1.1,1e9,'r');to(r,{},t+1.1,2)},
+/* ⑧ 引き抜いた封筒を分けて、別に集計する */
+sort(){cam(0,{at:[0,.6,.6],w:14.2,h:8.4,el:.92});const r=Q.r,g=[[130,701,521],[320,616]].map((A,i)=>{const q=N(r,{x:i?4.4:-4.4,z:-5.4});A.forEach((n,k)=>envN(q,{x:(A.length-1-k)*.16,y:k*.31,z:-(A.length-1-k)*.14},n));pop(q,.3+i*.15);return q});
+ slot({x:-7,z:4.2},'発送しない','#ffb9ae',r);slot({x:7,z:4.2},'資料を追加','#a9e3bd',r);say(.5,'引き抜いた封筒を、リストのとおりに分ける');say(3.1,'発送しないもの');carry(g[0],{x:-7,y:.02,z:3.2},3.1,3,1.4);say(5.2,'資料を追加するもの');carry(g[1],{x:7,y:.02,z:3.2},5.2,3,1.4);
+ const d=docs(r,{x:0,y:6,z:12,rz:.2,s:.8},'追加');show(d,6.7);to(d,{x:3.7,y:.72,z:4,rz:0},6.8,.9);tag(d,[0,.1,-1.7],'追加の資料','ok',7.8);
+ say(8.4,'箱には戻さず、別に集計する。合わせて5通');tag(g[0],[3.5,.8,0],'3通','q',8.6,1e9,'r');tag(g[1],[3.5,.5,0],'2通','q',8.9,1e9,'r');to(r,{},8.9,2.4)},
+/* ⑧ ダブルチェック：封筒の通数 ＋ 引き抜き棒の数 ＝ 貼り紙の番号から計算した数 */
+dcheck(){cam(0,{at:[0,3,.2],w:11.4,h:8.2,el:.58});const r=Q.r,D=[[-5.2,400,1,1,PL[0]],[5.2,356,2,401,PL[1]]],b=D.map(([x,n,k,f,S],i)=>{const q=full(r,{x},n,2,k,f,S);pop(q,.3+i*.12);return q});
+ say(.5,'貼り紙をもとに、箱の中を確かめる');say(2.7,'封筒の通数と、引き抜き棒の数を数える');
+ D.forEach(([x,n,k,f,S],i)=>{const m=S.length,u=OFF[2]+f,s=N(b[i],{x:-4.35,y:.3}).add(geo('scan',q=>q.box(0,3.6,0,.22,1.1,7.9,C.ye,.04)),{cast:0});show(s,2.8);to(s,{x:-4.35+n/50},2.8,2.4,E.lin);hide(s,5.4);
+  count(b[i],[-.7,8.2,0],`${n-m}通・棒 ${m}本`,'st',2.8,1e9,()=>{const g=round(n*max(0,min(1,(T-2.8)/2.4))),j=S.filter(q=>q<=g).length;return`${g-j}通・棒 ${j}本`});
+  const t=5.7+i*3.7;say(t,`${k}箱目：封筒 ${n-m} ＋ 棒 ${m} ＝ ${n}\n貼り紙：${u+n-1} − ${u} ＋ 1 ＝ ${n}`);mark(1,[x+3.9,8.8,0],t+.9,.5)});
+ const t=13.2,l=plst(r,{x:-14.4,y:.1,z:.2,rx:-.12,ry:.2});cam(t,{at:[-3.5,3.2,0],w:15.8,h:9,el:.56},1.2);pop(l,t+.6);tag(l,[0,8.3,0],'引き抜き分 5通','q',t+1);say(t,'棒は全部で5本。引き抜き分の集計とも合うか確かめる');to(r,{},t+1,2.4)},
+/* ⑧ 棒の前後の番号（抜けている番号の数 ＝ 棒の本数）。Aは封筒の番号、mは棒の本数 */
+around(){cam(0,{at:[1.3,.2,.9],w:15.9,h:9.4,el:1.1});const r=Q.r;
+ const line=(z,A,m,t,ok)=>{const g=(m-1)*.62,v=[];A.forEach((n,i)=>v.push(envN(r,{x:[-9.3,-3.6,3.6,9.3][i]+(i<2?-g:g),z,s:.74},n)));for(let i=0;i<m;i++)v.splice(2+i,0,stick(r,{x:(i-(m-1)/2)*1.24,y:.05,z:z+1.6,rz:PI/2,ry:-PI/2,s:.74,sy:.8}));v.forEach((q,i)=>pop(q,t+i*.09));
+  tag(N(r,{z:z+1.6}),[0,.1,0],`抜けた番号 ${A[2]-A[1]-1}つ・棒 ${m}本`,ok?'ok':'ng',t+1.6,1e9,'b');mark(ok,[14.6,1,z-.2],t+2.2,.56)};
+ say(.5,'引き抜き棒の、前後の番号を見る');line(-6.2,[519,520,522,523],1,.4,1);say(2.4,'521を抜いたところは、棒が1本');
+ line(.4,[519,520,523,524],2,5,1);say(5.1,'521と522を抜いたところは、棒が2本');line(7,[519,520,523,524],1,8.6,0);say(8.7,'2つ抜けているのに、棒が1本だと合わない');to(r,{},10.8,2.4)},
+/* ⑧ 数が合ったら、郵送の前に、引き抜き棒を全部抜く */
+nobo(){cam(0,{at:[3.4,2.8,.4],w:15.6,h:8.6,el:.6});const r=Q.r,D=[[-5.2,400,1,1,PL[0]],[5.2,356,2,401,PL[1]]],S=[],L=[];D.forEach(([x,n,k,f,P],i)=>{pop(full(r,{x},n,2,k,f),.3+i*.12);P.forEach(q=>S.push(stick(r,{x:x-4.35+q/50,y:.3})))});S.forEach(s=>pop(s,.5));
+ say(.5,'数が合ったら、郵送の前に');say(2.5,'引き抜き棒を、全部抜く');S.forEach((s,i)=>{const t=2.7+i*.8;to(s,{y:8.8},t,.45,E.out);to(s,{x:12.4+i*1.15,z:4,rz:PI/2,ry:-PI/2,s:.78},t+.4,.7);to(s,{y:.02},t+.95,.3,E.in);L.push(t+1.25)});
+ count(N(r,{x:14.7,z:-2}),[0,.3,0],'抜いた棒 5本','q',L[0],1e9,()=>`抜いた棒 ${L.filter(t=>T>=t).length}本`);const t=L[4]+.5;say(t,'5本そろえば、抜き忘れなし');mark(1,[14.7,6.6,-3],t+.4,.66);to(r,{},t+.4,2)},
+/* ⑨ 発送 */
+ship(){cam(0,{at:[-1,3.2,1.8],w:19.4,h:10,el:.54,th:-.08});const r=Q.r,v=van(r,{x:7.8,z:-2.4}),d=doll(r,{x:-5.4,z:-9.4,ry:.4},C.ye),b=[[-14,-3,400,2,1,1],[-12.4,8.2,356,2,2,401],[-.6,9,300,3,1,1]].map(([x,z,n,k,q,f],i)=>{const c=full(r,{x,z},n,k,q,f);pop(c,.3+i*.12);return c});
+ say(.6,'引き抜き棒を抜いたら');let t=1.9;[2,1,0].forEach(i=>{const k=b[i];to(k,{y:7},t,.45);to(k,{x:3,z:-2.4},t+.35,.65);to(k,{s:.2,y:4.6},t+.85,.35);hide(k,t+1.21);fn(t+1.2,.3,q=>{v.p.y=-sin(q*PI)*.35});t+=.9});t+=.6;
+ say(t,'発送');to(v,{x:5.4},t,.4);to(v,{x:36},t+.4,4.8,E.in);cam(t+1.1,{at:[-54,0,-42],w:92,h:62,el:.95},2.4);to(d.aR,{rx:-2.8},t+.2,.3);fn(t+.5,3.4,k=>{d.aR.p.rz=.16+sin(k*PI*10)*.3});say(t+2.6,'データの受け取りから発送まで、おつかれさまでした');to(r,{},t+5,.8)}
+};
+
+/* ==================================================================
+ *  描画と操作
+ * ================================================================== */
+const F=1/tan(.25),LG=nrm([-.46,1,.5]),BG=rgb(C.mat).map(q=>(q*.93)**2.2),U={u:0,e:0,z:1,back:0};
+const sy=$('say'),bar=$('bar'),pb=$('play'),ln=$('ln').firstElementChild;
+let dpr=min(2,devicePixelRatio||1),low=0,list=[],now=null;
+const mix=(a,b,k)=>{const o={};for(const q in b)o[q]=a[q]+(b[q]-a[q])*k;return o};
+const camAt=()=>{let c=Q.from;for(const k of Q.cam){if(T<k.t)break;c=mix(c,k.v,k.d?E.io(min(1,(T-k.t)/k.d)):1)}return c};
+const reset=n=>{Object.assign(n.p,n.p0);n.kids.forEach(reset)};
+function seek(){for(const n of Q.nodes)Object.assign(n.p,n.p0);reset(Q.r);for(const s of Q.sw)s.i.tx=s.o;
+ for(const r of Q.tr){if(T<r.t)break;r.f(r.d?r.e(min(1,(T-r.t)/r.d)):1)}
+ let s=null;for(const q of Q.say)if(T>=q.t)s=q;if(s!==Q.now){Q.now=s;sy.hidden=!s;if(s){sy.textContent=s.s;sy.className=s.me?'me':''}}}
+function upd(n,m,c){const p=n.p;n.on=0;if(p.v<.5||p.s<.004||p.sy<.004)return;if(n.far&&hypot(n.p.x-c.x,n.p.z-c.z)>c.f+36)return;n.on=1;if(n.bill){p.ry=c.th;p.rx=-c.el}
+ n.M=m?mul(m,trs(p)):trs(p);for(const i of n.it)list.push([n,i]);for(const k of n.kids)upd(k,n.M,c)}
+ST.forEach((n,i)=>{n.far=i>0});
+const seen=n=>{for(;n;n=n.par)if(!n.on)return false;return true};
+function draw(){
+ const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!Q)return;const q=playing||pt.size?dpr:min(2,devicePixelRatio||1),X=round(w*q),Y=round(h*q);if(cv.width!==X||cv.height!==Y){cv.width=X;cv.height=Y}
+ seek();const c=now=camAt(),th=c.th+U.u,el=max(.12,min(1.5,c.el+U.e)),bt=(Q.bh||0)+14,tp=48,fr=max(.45,(h-bt-tp)/h);
+ const D=max(c.h*F/fr,c.w*F*h/w)*U.z,eye=[c.x+D*sin(th)*cos(el),c.y+D*sin(el),c.z+D*cos(th)*cos(el)],at=[c.x,c.y,c.z];
+ const VP=mul(persp(F,w/h,max(1,D*.12),D*3+400,(bt-tp)/h),look(eye,at,[0,1,0]));
+ const wk=max(0,min(1,(c.w-34)/40)),wide=Q.s===0,r=max(c.w,c.h)*1.5+9,R=wide?118:r,f0=wide?1e4:r*1.05,f1=f0+36,ct=[c.x,0,c.z];
+ const LV=mul(ortho(R,1,520),look(ct.map((q,i)=>q+LG[i]*260),ct,[0,1,0]));
+ TB.c=[.93,.9,.85].map((q,i)=>q*wk+rgb(C.mat)[i]*.9*(1-wk));DISC.forEach((n,i)=>{if(n)n.p.v=wide||wk>.4||i===Q.s?1:0});ST.forEach((n,i)=>{if(i)n.p.s=1+.36*wk});IDL.forEach((n,i)=>{n.p.v=wk>.02&&(i!==Q.s||wide)?1:0});
+ list=[];upd(W,null,{x:c.x,z:c.z,f:f1,th,el});
+ /* 影 */
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.viewport(0,0,SM,SM);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.4,2);
+ gl.useProgram(P2.p);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(P2.u.uT,0);gl.uniformMatrix4fv(P2.u.uS,false,LV);
+ for(const[n,i]of list){if(!i.cast)continue;gl.uniformMatrix4fv(P2.u.uM,false,n.M);gl.uniform4fv(P2.u.uU,i.uv);gl.uniform1f(P2.u.uX,i.tx?1:0);gl.bindTexture(gl.TEXTURE_2D,i.tx||white);gl.bindVertexArray(i.g.a);gl.drawElements(gl.TRIANGLES,i.g.n,gl.UNSIGNED_INT,0)}
+ gl.disable(gl.POLYGON_OFFSET_FILL);
+ /* 本番 */
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,X,Y);gl.clearColor(...TB.c,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ const u=P1.u;gl.useProgram(P1.p);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dep);gl.uniform1i(u.uD,1);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(u.uT,0);
+ gl.uniformMatrix4fv(u.uV,false,VP);gl.uniformMatrix4fv(u.uS,false,LV);gl.uniform1f(u.uO,R/SM*4);gl.uniform3fv(u.uL,LG);gl.uniform3fv(u.uE,eye);gl.uniform3fv(u.uB,BG);gl.uniform4f(u.uF,c.x,c.z,f0,f1);
+ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ for(const pass of[0,1]){if(pass){gl.enable(gl.BLEND);gl.depthMask(false)}
+  for(const[n,i]of list){if((i.bl?1:0)!==pass)continue;gl.uniformMatrix4fv(u.uM,false,n.M);gl.uniformMatrix3fv(u.uN,false,nmat(n.M));gl.uniform3fv(u.uC,i.c);gl.uniform4fv(u.uU,i.uv);gl.uniform4f(u.uK,i.tx?1:0,i.lit,i.al,low?0:1/SM);gl.bindTexture(gl.TEXTURE_2D,i.tx||white);gl.bindVertexArray(i.g.a);gl.drawElements(gl.TRIANGLES,i.g.n,gl.UNSIGNED_INT,0)}}
+ gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);
+ /* ラベル：3Dの位置を画面の位置に直し、重なったら上下に逃がす */
+ const bx=[];let pa='';
+ for(const g of Q.tags){const ok=T>=g.t0&&T<g.t1&&seen(g.n);let vis=false;if(ok&&g.live){const q=g.live();if(q!==g.s){g.s=q;g.e.style.width=g.w+'px';g.e.style.textAlign='center';g.e.textContent=q}}if(ok){const m=g.n.M,o=g.o,x=m[0]*o[0]+m[4]*o[1]+m[8]*o[2]+m[12],y=m[1]*o[0]+m[5]*o[1]+m[9]*o[2]+m[13],z=m[2]*o[0]+m[6]*o[1]+m[10]*o[2]+m[14],k=VP[3]*x+VP[7]*y+VP[11]*z+VP[15];
+   const ax=((VP[0]*x+VP[4]*y+VP[8]*z+VP[12])/k*.5+.5)*w,ay=(.5-(VP[1]*x+VP[5]*y+VP[9]*z+VP[13])/k*.5)*h;if(k>0&&ax>-30&&ax<w+30&&ay>-30&&ay<h+30){vis=true;const a=g.w/2,b=g.h/2;
+    let px=g.side==='r'?ax+a+12:g.side==='l'?ax-a-12:ax,py=g.side==='b'?ay+b+3:g.side?ay:ay-b-3;px=max(a+5,min(w-a-5,px));py=max(tp+b,min(h-bt-b-3,py));
+    for(let q=0;q<6;q++){const v=bx.find(v=>abs(v[0]-px)<v[2]+a+3&&abs(v[1]-py)<v[3]+b+3);if(!v)break;py=py<=v[1]&&v[1]-v[3]-b-4>tp+b?v[1]-v[3]-b-4:v[1]+v[3]+b+4}
+    bx.push([px,py,a,b]);g.e.style.transform=`translate(${px-a}px,${py-b}px)`;const dy=ay-py,dx=ax-px;if(abs(dx)>a+3||abs(dy)>b+5)pa+=`M${ax.toFixed(1)} ${ay.toFixed(1)}L${(px+max(-a,min(a,dx))).toFixed(1)} ${(py+max(-b,min(b,dy))).toFixed(1)}`}}
+  const s=vis?'visible':'hidden';if(g.vs!==s){g.vs=s;g.e.style.visibility=s}}
+ ln.setAttribute('d',pa)}
+
+const ui=()=>{pb.textContent=playing?'一時停止':T>=Q.end-.01?'もう一度':'再生';bar.value=T/Q.end*1000;$('rst').hidden=!(U.u||U.e||U.z!==1)||U.back};
+const fit=()=>{sy.hidden=false;Q.bh=0;for(const q of Q.say){sy.textContent=q.s;sy.className=q.me?'me':'';Q.bh=max(Q.bh,sy.offsetHeight)}Q.now=0;for(const g of Q.tags){g.w=g.e.offsetWidth;g.h=g.e.offsetHeight}dirty=true};
+function scene(i){
+ if(Q){for(const s of Q.sw)s.i.tx=s.o;for(const n of Q.nodes){Object.assign(n.p,n.p0);n.last={}}Q.r.par.kids.splice(Q.r.par.kids.indexOf(Q.r),1);Q.tx.l.forEach(t=>gl.deleteTexture(t));TL.replaceChildren()}
+ const b=SC[i];store={m:{},l:[]};Q={s:b.s,r:N(ST[b.s]),tr:[],say:[],tags:[],cam:[],nodes:new Set(),sw:[],end:0,from:now,tx:store};
+ IDL.forEach((n,k)=>{n.p0.v=n.p.v=k&&k===b.s?0:1});DEC.forEach(n=>{n.p.v=1});cal.pg.p0.v=cal.pg.p.v=b.f==='data'||b.f==='plist'?1:0;S[b.f]();if(Q.dec)DEC[b.s].p.v=0;store=base;Q.tr=Q.tr.map((r,k)=>[r,k]).sort((x,y)=>x[0].t-y[0].t||x[1]-y[1]).map(r=>r[0]);Q.say.sort((x,y)=>x.t-y.t);
+ if(!Q.from)Q.from=Q.cam[0].v;U.back=1;clearTimeout(scene.w);T=still?Q.end:0;playing=!still;fit();ui()}
+let last=0,cnt=0,sum=0;
+function tick(t){const dt=min(.1,(t-last)/1000);last=t;
+ if(playing){T=min(Q.end,T+dt);dirty=true;if(T>=Q.end){playing=false;if($('auto').checked&&cur<SC.length-1){const k=cur;scene.w=setTimeout(()=>{if(k===cur&&$('auto').checked)go(k+1)},1300)}}ui();
+  /* 遅い端末では、影と細かさを少し落として、動きを優先する */
+  sum+=dt;if(++cnt===12){if(sum/12>.05&&low<3){low++;if(low===1)shadowMap(1024);dpr=max(.6,min(dpr,[1,1,.8,.62][low]))}cnt=0;sum=0}}
+ if(U.back){for(const k of['u','e'])U[k]=abs(U[k])<.004?0:U[k]*.84;U.z=abs(U.z-1)<.004?1:1+(U.z-1)*.84;if(!U.u&&!U.e&&U.z===1)U.back=0;dirty=true;if(!U.back)ui()}
+ if(dirty){dirty=false;draw()}requestAnimationFrame(tick)}
+pb.onclick=()=>{if(playing)playing=false;else{if(T>=Q.end-.01)T=0;playing=true}clearTimeout(scene.w);dirty=true;ui()};
+bar.oninput=()=>{playing=false;clearTimeout(scene.w);T=bar.value/1000*Q.end;dirty=true;pb.textContent=T>=Q.end-.01?'もう一度':'再生'};
+$('auto').onchange=e=>{if(e.target.checked&&!playing&&T>=Q.end-.01&&cur<SC.length-1)go(cur+1)};
+$('rst').onclick=()=>{U.back=1;dirty=true;ui()};
+/* 指・マウスで回す、2本指で拡大 */
+const pt=new Map();let pin=0;
+cv.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);U.back=0;pin=0});
+cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const x=e.clientX-o[0],y=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pt.size===1){U.u-=x*.006;if(e.pointerType==='mouse')U.e+=y*.005}else if(pt.size===2){const[a,b]=[...pt.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pin)U.z=max(.3,min(2.4,U.z*pin/d));pin=d}dirty=true;ui()});
+for(const k of['pointerup','pointercancel'])cv.addEventListener(k,e=>{pt.delete(e.pointerId);pin=0;dirty=true});
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&!document.fullscreenElement)return;e.preventDefault();U.back=0;U.z=max(.3,min(2.4,U.z*(1+e.deltaY*.0012)));dirty=true;ui()},{passive:false});
+new ResizeObserver(()=>{if(Q)fit()}).observe(cv);
+cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('msg').hidden=false;$('msg').textContent='3Dの表示が止まりました。ページを開き直してください。'});
+requestAnimationFrame(t=>{last=t;tick(t)});
+return{scene}}
+
+/* ---------- はじめる ---------- */
+try{V3=make3D()}catch(e){console.error(e)}
+if(!V3){$('msg').hidden=false;$('msg').textContent='この端末では3Dを表示できません。説明文は、このまま読めます。';$('v').style.height='150px';$('bar').hidden=$('play').hidden=fs.hidden=true;$('auto').parentElement.hidden=true}
+const byHash=()=>SC.findIndex((_,i)=>hashOf(i)===location.hash.slice(1));
+const boot=d=>go(d&&d.b!==undefined?Math.min(SC.length-1,d.b|0):Math.max(0,byHash()));
+addEventListener('hashchange',()=>{const i=byHash();if(i>=0&&i!==cur)go(i)});
+window.claude?.hot?.snapshot(()=>({b:cur}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
